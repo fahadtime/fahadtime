@@ -116,11 +116,11 @@ function makeWallpaper() {
   const slot = Math.floor((now.getTime() + CITY.tz * 3600e3) / 7200e3); // يتغيّر كل ساعتين
   const it = ROTATION[(slot + 7) % ROTATION.length];
   const st = WALL_STYLES[slot % WALL_STYLES.length];
-  // نرسم بالنقاط (points) والآيفون يضربها بدقة الشاشة، عشان تطلع بمقاس الشاشة بالضبط بدون تكبير
-  let W = 393, H = 852;
-  try { const z = Device.screenSize(); if (z && z.width > 200) { W = Math.min(z.width, z.height); H = Math.max(z.width, z.height); } } catch (e) {}
+  // نرسم بالبكسل بنفس دقة شاشة الآيفون بالضبط (مثلاً 1179×2556)
+  let W = 1179, H = 2556;
+  try { const z = Device.screenResolution(); if (z && z.width > 500) { W = Math.round(Math.min(z.width, z.height)); H = Math.round(Math.max(z.width, z.height)); } } catch (e) {}
   const k = W / 393;
-  const ctx = new DrawContext(); ctx.size = new Size(W, H); ctx.opaque = true; ctx.respectScreenScale = true;
+  const ctx = new DrawContext(); ctx.size = new Size(W, H); ctx.opaque = true; ctx.respectScreenScale = false;
   const bands = 90;
   for (let i = 0; i < bands; i++) { ctx.setFillColor(mix(st[0], st[1], i / (bands - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / bands), W, Math.ceil(H / bands) + 1)); }
   const text = it[2] ? `﴿${it[0]}﴾` : it[0];
