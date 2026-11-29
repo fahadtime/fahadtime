@@ -125,20 +125,24 @@ function makeWallpaper() {
   for (let i = 0; i < bands; i++) { ctx.setFillColor(mix(st[0], st[1], i / (bands - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / bands), W, Math.ceil(H / bands) + 1)); }
   const text = it[2] ? `﴿${it[0]}﴾` : it[0];
   const plain = text.replace(/[\u064B-\u0652\u0670]/g, "");
-  const fs = Math.round((plain.length > 55 ? 19 : plain.length > 32 ? 22 : 25) * k);
-  // iOS يقرّب الخلفية تقريباً 1.5× من تحت، فنخلي الكلام بعمود ضيق بالنص وتحت شوي عشان يطلع كامل تحت الساعة
-  const side = Math.round(W * 0.2), boxW = W - side * 2;
-  const perLine = Math.max(8, Math.floor(boxW / (fs * 0.5)));
-  const lines = Math.ceil(plain.length / perLine) + 1;
-  const boxH = lines * fs * 1.95;
-  const top = Math.min(H * 0.8 - boxH, Math.max(H * 0.53, H * 0.63 - boxH / 2));
+  const fs = Math.round((plain.length > 55 ? 17 : plain.length > 32 ? 19 : 21) * k);
+  // نقسّم السطور بأنفسنا (كلمة كلمة) عشان ما يطلع سطر واحد طويل يطلع برا الشاشة
+  const maxChars = Math.max(8, Math.floor((W * 0.6) / (fs * 0.55)));
+  const words = text.split(/\s+/).filter(Boolean);
+  const rows = []; let cur = "";
+  const len = (t) => t.replace(/[\u064B-\u0652\u0670]/g, "").length;
+  for (const wd of words) { const t = cur ? cur + " " + wd : wd; if (cur && len(t) > maxChars) { rows.push(cur); cur = wd; } else cur = t; }
+  if (cur) rows.push(cur);
+  const lh = Math.round(fs * 1.9);
+  const blockH = rows.length * lh;
+  const top = Math.min(H * 0.8 - blockH, Math.max(H * 0.5, H * 0.6 - blockH / 2));
   ctx.setTextAlignedCenter();
-  ctx.setFont(new Font("GeezaPro-Bold", Math.round(14 * k))); ctx.setTextColor(new Color(st[3]));
-  ctx.drawTextInRect("✦", new Rect(0, top - 28 * k, W, 20 * k));
+  ctx.setFont(new Font("GeezaPro-Bold", Math.round(13 * k))); ctx.setTextColor(new Color(st[3]));
+  ctx.drawTextInRect("✦", new Rect(0, top - 26 * k, W, 20 * k));
   ctx.setFont(new Font("GeezaPro-Bold", fs)); ctx.setTextColor(new Color(st[2]));
-  ctx.drawTextInRect(text, new Rect(side, top, boxW, boxH));
-  ctx.setFont(new Font("GeezaPro", Math.round(14 * k))); ctx.setTextColor(new Color(st[3]));
-  ctx.drawTextInRect(it[1], new Rect(side, top + boxH + 4 * k, boxW, 26 * k));
+  rows.forEach((r, n) => ctx.drawTextInRect(r, new Rect(0, top + n * lh, W, lh)));
+  ctx.setFont(new Font("GeezaPro", Math.round(13 * k))); ctx.setTextColor(new Color(st[3]));
+  ctx.drawTextInRect(it[1], new Rect(0, top + blockH + 6 * k, W, 24 * k));
   return ctx.getImage();
 }
 function qiblaBearing(lat, lng) {
