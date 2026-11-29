@@ -125,12 +125,17 @@ function makeWallpaper() {
   let it = ROTATION[pick];
   let st = WALL_STYLES[sPick];
   // إذا اخترت خلفية من داخل البرنامج، البرنامج ينسخها (FAHADWALL:...) ونرسمها هي بالضبط
+  // والوضع: fixed = تظل ثابتة حتى مع الأتمتة، auto = تتغير كل مرة
   try {
     const pb = Pasteboard.paste();
     if (pb && pb.startsWith("FAHADWALL:")) {
       const o = JSON.parse(pb.slice(10));
-      if (o && o.t) { it = [o.t, o.r || "", !!o.q]; if (Array.isArray(o.s) && o.s.length === 4) st = o.s; }
       Pasteboard.copy("");
+      if (o && o.mode) Keychain.set("fahad_wall_mode", JSON.stringify(o));
+      if (o && o.t) { it = [o.t, o.r || "", !!o.q]; if (Array.isArray(o.s) && o.s.length === 4) st = o.s; }
+    } else if (Keychain.contains("fahad_wall_mode")) {
+      const o = JSON.parse(Keychain.get("fahad_wall_mode"));
+      if (o && o.mode === "fixed" && o.t) { it = [o.t, o.r || "", !!o.q]; if (Array.isArray(o.s) && o.s.length === 4) st = o.s; }
     }
   } catch (e) {}
   // نرسم بالبكسل بنفس دقة شاشة الآيفون بالضبط (مثلاً 1179×2556)
