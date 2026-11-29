@@ -97,6 +97,89 @@ const verse = item;
 const INK = new Color("#0E1822"), INK2 = new Color("#22305E");
 const SAND = new Color("#ECE7DC"), MUTED = new Color("#93A3AF"), BRASS = new Color("#D6B26A"), TEAL = new Color("#4DB6AA");
 
+
+// ---------- أوضاع إضافية: خلفية شاشة القفل (من الاختصارات) والقبلة ----------
+const MODE = String(args.shortcutParameter || (args.queryParameters && args.queryParameters.mode) || "").trim();
+const WALL_STYLES = [
+  ["#0B1530", "#22305E", "#F2E6C8", "#D6B26A"],
+  ["#2B3A6B", "#C98670", "#FFF4E6", "#FFE0B8"],
+  ["#0D3B3C", "#1E7A74", "#F1FBF8", "#BFE7DE"],
+  ["#1A1420", "#4A2C3F", "#F6E9EF", "#E3B98F"],
+  ["#101B16", "#2D4A3A", "#EEF3E8", "#C9B27A"]
+];
+function mix(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+  const A = p(a), B = p(b);
+  return new Color("#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""));
+}
+function makeWallpaper() {
+  const slot = Math.floor((now.getTime() + CITY.tz * 3600e3) / 7200e3); // يتغيّر كل ساعتين
+  const it = ROTATION[(slot + 7) % ROTATION.length];
+  const st = WALL_STYLES[slot % WALL_STYLES.length];
+  const W = 1179, H = 2556;
+  const ctx = new DrawContext(); ctx.size = new Size(W, H); ctx.opaque = true; ctx.respectScreenScale = false;
+  const bands = 90;
+  for (let i = 0; i < bands; i++) { ctx.setFillColor(mix(st[0], st[1], i / (bands - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / bands), W, Math.ceil(H / bands) + 2)); }
+  const text = it[2] ? `﴿${it[0]}﴾` : it[0];
+  const fs = text.length > 60 ? 84 : text.length > 34 ? 100 : 122;
+  const perLine = Math.max(8, Math.floor((W - 200) / (fs * 0.42)));
+  const lines = Math.ceil(text.length / perLine) + 1;
+  const boxH = lines * fs * 1.9;
+  const top = Math.max(H * 0.36, H * 0.6 - boxH / 2);
+  ctx.setTextAlignedCenter();
+  ctx.setFont(new Font("GeezaPro-Bold", 40)); ctx.setTextColor(mix(st[3], st[3], 0));
+  ctx.drawTextInRect("✦", new Rect(0, top - 90, W, 60));
+  ctx.setFont(new Font("GeezaPro-Bold", fs)); ctx.setTextColor(new Color(st[2]));
+  ctx.drawTextInRect(text, new Rect(100, top, W - 200, boxH));
+  ctx.setFont(new Font("GeezaPro", 46)); ctx.setTextColor(new Color(st[3]));
+  ctx.drawTextInRect(it[1], new Rect(0, top + boxH + 10, W, 80));
+  return ctx.getImage();
+}
+function qiblaBearing(lat, lng) {
+  const dl = 39.8262 - lng;
+  return fix(atan2(sin(dl), cos(lat) * tan(21.4225) - sin(lat) * cos(dl)), 360);
+}
+async function showQibla() {
+  let lat = CITY.lat, lng = CITY.lng, where = CITY.name;
+  try { Location.setAccuracyToHundredMeters(); const l = await Location.current(); lat = l.latitude; lng = l.longitude; where = "موقعك الحالي"; } catch (e) {}
+  const q = qiblaBearing(lat, lng);
+  const html = `<!doctype html><html dir="rtl"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  body{margin:0;background:#0E1822;color:#EEE9DE;font-family:-apple-system,"Geeza Pro";display:grid;justify-items:center;gap:18px;padding:40px 16px;text-align:center}
+  h1{font-size:30px;margin:0}.deg{font-size:20px;color:#D9B66E}#st{font-size:26px;font-weight:700;min-height:36px}
+  #dial{width:300px;height:300px;transition:transform .15s linear}
+  button{font:inherit;font-size:22px;padding:14px 26px;border-radius:14px;border:0;background:#4FBBAE;color:#05201D;font-weight:700}
+  .ok{color:#7FE0B0}</style></head><body>
+  <h1>اتجاه القبلة</h1><div class="deg">${where} • ${q.toFixed(1)}°</div>
+  <svg id="dial" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#152330" stroke="#26394A" stroke-width="2"/>
+  <text x="100" y="30" text-anchor="middle" font-size="16" fill="#EEE9DE" font-weight="700">N</text>
+  <g transform="rotate(${q} 100 100)"><path d="M100 22 L112 100 L100 90 L88 100 Z" fill="#4FBBAE"/><rect x="91" y="8" width="18" height="18" rx="3" fill="#D9B66E"/></g>
+  <circle cx="100" cy="100" r="6" fill="#D9B66E"/></svg>
+  <div id="st">اضغط ابدأ ولف التلفون</div><button id="go">ابدأ</button>
+  <p style="color:#9AAAB5;font-size:16px">خل التلفون مسطّح بيدك. لما يصير السهم الفيروزي فوق، أنت على القبلة.</p>
+  <script>
+  const Q=${q.toFixed(2)};const dial=document.getElementById('dial'),st=document.getElementById('st');
+  function on(e){const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(360-(e.alpha||0));dial.style.transform='rotate('+(-h)+'deg)';
+    let d=Math.abs(((Q-h)%360+540)%360-180);st.textContent=d<5?'✓ أنت على القبلة':'لف '+(((Q-h+360)%360)<180?'يمين':'يسار')+' '+Math.round(d)+'°';st.className=d<5?'ok':''}
+  document.getElementById('go').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){st.textContent='ما سمحت للبوصلة';return}}
+    window.addEventListener('deviceorientation',on);document.getElementById('go').style.display='none'}catch(err){st.textContent='البوصلة ما اشتغلت هني. استخدم تطبيق البوصلة على ${q.toFixed(0)}°'}};
+  </script></body></html>`;
+  const wv = new WebView(); await wv.loadHTML(html); await wv.present(true);
+}
+if (MODE === "خلفية" || MODE === "wallpaper") {
+  const img = makeWallpaper();
+  if (config.runsInApp) QuickLook.present(img); else Script.setShortcutOutput(img);
+  Script.complete(); return;
+}
+if (MODE === "قبلة" || MODE === "qibla") { await showQibla(); Script.complete(); return; }
+if (config.runsInApp && !config.runsInWidget) {
+  const a = new Alert(); a.title = "فهد القناعي"; a.message = "شنو تبي؟";
+  a.addAction("🧭 القبلة"); a.addAction("🖼️ معاينة الخلفية"); a.addAction("الويدجت"); a.addCancelAction("إلغاء");
+  const c = await a.presentSheet();
+  if (c === 0) { await showQibla(); Script.complete(); return; }
+  if (c === 1) { await QuickLook.present(makeWallpaper()); Script.complete(); return; }
+  if (c === -1) { Script.complete(); return; }
+}
+
 const fam = config.widgetFamily || "medium";
 const w = new ListWidget();
 const nextHour = new Date(Math.ceil(now.getTime() / 3600e3) * 3600e3 + 5e3);
