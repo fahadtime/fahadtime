@@ -123,8 +123,8 @@ function makeWallpaper() {
   const bands = 90;
   for (let i = 0; i < bands; i++) { ctx.setFillColor(mix(st[0], st[1], i / (bands - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / bands), W, Math.ceil(H / bands) + 2)); }
   const text = it[2] ? `﴿${it[0]}﴾` : it[0];
-  const fs = Math.round((text.length > 60 ? 70 : text.length > 34 ? 82 : 96) * k);
-  const side = Math.round(W * 0.13), boxW = W - side * 2;
+  const fs = Math.round((text.length > 60 ? 54 : text.length > 34 ? 62 : 72) * k);
+  const side = Math.round(W * 0.2), boxW = W - side * 2;
   const perLine = Math.max(8, Math.floor(boxW / (fs * 0.5)));
   const lines = Math.ceil(text.length / perLine) + 1;
   const boxH = lines * fs * 1.9;
@@ -134,7 +134,7 @@ function makeWallpaper() {
   ctx.drawTextInRect("✦", new Rect(0, top - 90 * k, W, 60 * k));
   ctx.setFont(new Font("GeezaPro-Bold", fs)); ctx.setTextColor(new Color(st[2]));
   ctx.drawTextInRect(text, new Rect(side, top, boxW, boxH));
-  ctx.setFont(new Font("GeezaPro", Math.round(42 * k))); ctx.setTextColor(new Color(st[3]));
+  ctx.setFont(new Font("GeezaPro", Math.round(34 * k))); ctx.setTextColor(new Color(st[3]));
   ctx.drawTextInRect(it[1], new Rect(side, top + boxH + 10 * k, boxW, 80 * k));
   return ctx.getImage();
 }
