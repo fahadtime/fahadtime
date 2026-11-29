@@ -167,7 +167,12 @@ async function showQibla() {
 }
 if (MODE === "خلفية" || MODE === "wallpaper" || (args.plainTexts || []).join(" ").includes("خلفية") || (!config.runsInApp && !config.runsInWidget)) {
   const img = makeWallpaper();
-  if (config.runsInApp) QuickLook.present(img); else Script.setShortcutOutput(img);
+  if (config.runsInApp) { await QuickLook.present(img); }
+  else {
+    const data = Data.fromJPEG(img);
+    try { const fi = FileManager.iCloud(); fi.write(fi.joinPath(fi.documentsDirectory(), "fahad-wallpaper.jpg"), data); } catch (e) {}
+    Script.setShortcutOutput(data.toBase64String()); // الاختصار يفك الترميز ويحطها خلفية
+  }
   Script.complete(); return;
 }
 if (MODE === "قبلة" || MODE === "qibla") { Safari.open("https://qiblafinder.withgoogle.com/"); Script.complete(); return; }
