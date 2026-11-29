@@ -170,12 +170,12 @@ if (MODE === "خلفية" || MODE === "wallpaper") {
   if (config.runsInApp) QuickLook.present(img); else Script.setShortcutOutput(img);
   Script.complete(); return;
 }
-if (MODE === "قبلة" || MODE === "qibla") { await showQibla(); Script.complete(); return; }
+if (MODE === "قبلة" || MODE === "qibla") { Safari.open("https://qiblafinder.withgoogle.com/"); Script.complete(); return; }
 if (config.runsInApp && !config.runsInWidget) {
   const a = new Alert(); a.title = "فهد القناعي"; a.message = "شنو تبي؟";
   a.addAction("🧭 القبلة"); a.addAction("🖼️ معاينة الخلفية"); a.addAction("الويدجت"); a.addCancelAction("إلغاء");
   const c = await a.presentSheet();
-  if (c === 0) { await showQibla(); Script.complete(); return; }
+  if (c === 0) { Safari.open("https://qiblafinder.withgoogle.com/"); Script.complete(); return; }
   if (c === 1) { await QuickLook.present(makeWallpaper()); Script.complete(); return; }
   if (c === -1) { Script.complete(); return; }
 }
