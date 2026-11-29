@@ -8,7 +8,7 @@ const METHOD = { fajr: 18, isha: 17.5 };
 const ADJ = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
 // تعديل بدون لصق: اضغط مطوّل على الويدجت ← Edit Widget ← Parameter واكتب الدقايق بالترتيب
 // فجر,ظهر,عصر,مغرب,عشاء   مثال: 0,-1,0,0,0
-try { const p = String(args.widgetParameter || "").split(/[,،\s]+/).filter(x => x !== "").map(Number);
+try { const p = String(args.widgetParameter || "").split(/[,،\s]+/).filter(x => x !== "" && !isNaN(Number(x))).map(Number);
   ["fajr","dhuhr","asr","maghrib","isha"].forEach((k, i) => { if (Number.isFinite(p[i])) ADJ[k] = p[i]; }); } catch (e) {}
 
 const NAMES = { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
@@ -199,6 +199,16 @@ if (fam.startsWith("accessory")) {
     const n = w.addText(NAMES[nextKey]); n.font = Font.boldSystemFont(12); n.centerAlignText(); n.minimumScaleFactor = .6;
     const d = w.addDate(nextAt); d.applyTimerStyle(); d.font = Font.systemFont(11); d.centerAlignText(); d.minimumScaleFactor = .6;
     w.addSpacer();
+  } else if (/صلا|صلاة|prayer/i.test(String(args.widgetParameter || ""))) {
+    // المستطيل (Parameter فيه «صلاة»): الصلاة الجاية ووقتها وكم باقي
+    const top = w.addStack(); top.layoutHorizontally(); top.centerAlignContent();
+    const n = top.addText(NAMES[nextKey]); n.font = new Font("Geeza Pro-Bold", 22);
+    top.addSpacer(8);
+    const t = top.addText(fmt(nextAt)); t.font = Font.semiboldSystemFont(18);
+    const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
+    const l = row.addText("باقي "); l.font = new Font("Geeza Pro", 16); l.textOpacity = .85;
+    const d = row.addDate(nextAt); d.applyTimerStyle(); d.font = Font.boldMonospacedSystemFont(20);
+    w.setPadding(0, 4, 0, 4);
   } else {
     // المستطيل: آية أو ذكر يتغيّر كل ساعة
     const v = w.addText(item[2] ? `﴿${item[0]}﴾` : item[0]);
