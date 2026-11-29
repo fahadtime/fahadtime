@@ -114,8 +114,16 @@ function mix(a, b, t) {
 }
 function makeWallpaper() {
   const slot = Math.floor((now.getTime() + CITY.tz * 3600e3) / 7200e3); // يتغيّر كل ساعتين
-  const it = ROTATION[(slot + 7) % ROTATION.length];
-  const st = WALL_STYLES[slot % WALL_STYLES.length];
+  // كل مرة تنضغط الخلفية تطلع آية/ذكر/دعاء جديد (مو نفس اللي قبل)، ولون مختلف
+  let last = -1, lastSt = -1;
+  try { if (Keychain.contains("fahad_wall_last")) { const v = Keychain.get("fahad_wall_last").split(","); last = +v[0]; lastSt = +v[1]; } } catch (e) {}
+  let pick = Math.floor(Math.random() * ROTATION.length);
+  if (ROTATION.length > 1) while (pick === last) pick = Math.floor(Math.random() * ROTATION.length);
+  let sPick = Math.floor(Math.random() * WALL_STYLES.length);
+  if (WALL_STYLES.length > 1) while (sPick === lastSt) sPick = Math.floor(Math.random() * WALL_STYLES.length);
+  try { Keychain.set("fahad_wall_last", pick + "," + sPick); } catch (e) {}
+  const it = ROTATION[pick];
+  const st = WALL_STYLES[sPick];
   // نرسم بالبكسل بنفس دقة شاشة الآيفون بالضبط (مثلاً 1179×2556)
   let W = 1179, H = 2556;
   try { const z = Device.screenResolution(); if (z && z.width > 500) { W = Math.round(Math.min(z.width, z.height)); H = Math.round(Math.max(z.width, z.height)); } } catch (e) {}
