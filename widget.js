@@ -125,12 +125,13 @@ function makeWallpaper() {
   for (let i = 0; i < bands; i++) { ctx.setFillColor(mix(st[0], st[1], i / (bands - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / bands), W, Math.ceil(H / bands) + 1)); }
   const text = it[2] ? `﴿${it[0]}﴾` : it[0];
   const plain = text.replace(/[\u064B-\u0652\u0670]/g, "");
-  const fs = Math.round((plain.length > 55 ? 21 : plain.length > 32 ? 24 : 28) * k);
-  const side = Math.round(W * 0.12), boxW = W - side * 2;
-  const perLine = Math.max(8, Math.floor(boxW / (fs * 0.48)));
+  const fs = Math.round((plain.length > 55 ? 19 : plain.length > 32 ? 22 : 25) * k);
+  // iOS يقرّب الخلفية تقريباً 1.5× من تحت، فنخلي الكلام بعمود ضيق بالنص وتحت شوي عشان يطلع كامل تحت الساعة
+  const side = Math.round(W * 0.2), boxW = W - side * 2;
+  const perLine = Math.max(8, Math.floor(boxW / (fs * 0.5)));
   const lines = Math.ceil(plain.length / perLine) + 1;
   const boxH = lines * fs * 1.95;
-  const top = Math.min(H * 0.74 - boxH, Math.max(H * 0.42, H * 0.58 - boxH / 2));
+  const top = Math.min(H * 0.8 - boxH, Math.max(H * 0.53, H * 0.63 - boxH / 2));
   ctx.setTextAlignedCenter();
   ctx.setFont(new Font("GeezaPro-Bold", Math.round(14 * k))); ctx.setTextColor(new Color(st[3]));
   ctx.drawTextInRect("✦", new Rect(0, top - 28 * k, W, 20 * k));
