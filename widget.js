@@ -165,7 +165,7 @@ async function showQibla() {
   </script></body></html>`;
   const wv = new WebView(); await wv.loadHTML(html); await wv.present(true);
 }
-if (MODE === "خلفية" || MODE === "wallpaper") {
+if (MODE === "خلفية" || MODE === "wallpaper" || (args.plainTexts || []).join(" ").includes("خلفية") || (!config.runsInApp && !config.runsInWidget)) {
   const img = makeWallpaper();
   if (config.runsInApp) QuickLook.present(img); else Script.setShortcutOutput(img);
   Script.complete(); return;
