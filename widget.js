@@ -122,8 +122,17 @@ function makeWallpaper() {
   let sPick = Math.floor(Math.random() * WALL_STYLES.length);
   if (WALL_STYLES.length > 1) while (sPick === lastSt) sPick = Math.floor(Math.random() * WALL_STYLES.length);
   try { Keychain.set("fahad_wall_last", pick + "," + sPick); } catch (e) {}
-  const it = ROTATION[pick];
-  const st = WALL_STYLES[sPick];
+  let it = ROTATION[pick];
+  let st = WALL_STYLES[sPick];
+  // إذا اخترت خلفية من داخل البرنامج، البرنامج ينسخها (FAHADWALL:...) ونرسمها هي بالضبط
+  try {
+    const pb = Pasteboard.paste();
+    if (pb && pb.startsWith("FAHADWALL:")) {
+      const o = JSON.parse(pb.slice(10));
+      if (o && o.t) { it = [o.t, o.r || "", !!o.q]; if (Array.isArray(o.s) && o.s.length === 4) st = o.s; }
+      Pasteboard.copy("");
+    }
+  } catch (e) {}
   // نرسم بالبكسل بنفس دقة شاشة الآيفون بالضبط (مثلاً 1179×2556)
   let W = 1179, H = 2556;
   try { const z = Device.screenResolution(); if (z && z.width > 500) { W = Math.round(Math.min(z.width, z.height)); H = Math.round(Math.max(z.width, z.height)); } } catch (e) {}
