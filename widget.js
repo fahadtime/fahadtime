@@ -116,26 +116,28 @@ function makeWallpaper() {
   const slot = Math.floor((now.getTime() + CITY.tz * 3600e3) / 7200e3); // يتغيّر كل ساعتين
   const it = ROTATION[(slot + 7) % ROTATION.length];
   const st = WALL_STYLES[slot % WALL_STYLES.length];
-  let W = 1179, H = 2556;
-  try { const r = Device.screenResolution(); if (r && r.width > 300) { W = Math.round(Math.min(r.width, r.height)); H = Math.round(Math.max(r.width, r.height)); } } catch (e) {}
-  const k = W / 1179; // كل المقاسات تتناسب مع شاشة الجهاز
-  const ctx = new DrawContext(); ctx.size = new Size(W, H); ctx.opaque = true; ctx.respectScreenScale = false;
+  // نرسم بالنقاط (points) والآيفون يضربها بدقة الشاشة، عشان تطلع بمقاس الشاشة بالضبط بدون تكبير
+  let W = 393, H = 852;
+  try { const z = Device.screenSize(); if (z && z.width > 200) { W = Math.min(z.width, z.height); H = Math.max(z.width, z.height); } } catch (e) {}
+  const k = W / 393;
+  const ctx = new DrawContext(); ctx.size = new Size(W, H); ctx.opaque = true; ctx.respectScreenScale = true;
   const bands = 90;
-  for (let i = 0; i < bands; i++) { ctx.setFillColor(mix(st[0], st[1], i / (bands - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / bands), W, Math.ceil(H / bands) + 2)); }
+  for (let i = 0; i < bands; i++) { ctx.setFillColor(mix(st[0], st[1], i / (bands - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / bands), W, Math.ceil(H / bands) + 1)); }
   const text = it[2] ? `﴿${it[0]}﴾` : it[0];
-  const fs = Math.round((text.length > 60 ? 54 : text.length > 34 ? 62 : 72) * k);
-  const side = Math.round(W * 0.2), boxW = W - side * 2;
-  const perLine = Math.max(8, Math.floor(boxW / (fs * 0.5)));
-  const lines = Math.ceil(text.length / perLine) + 1;
-  const boxH = lines * fs * 1.9;
-  const top = Math.min(H * 0.78 - boxH, Math.max(H * 0.38, H * 0.58 - boxH / 2));
+  const plain = text.replace(/[\u064B-\u0652\u0670]/g, "");
+  const fs = Math.round((plain.length > 55 ? 21 : plain.length > 32 ? 24 : 28) * k);
+  const side = Math.round(W * 0.12), boxW = W - side * 2;
+  const perLine = Math.max(8, Math.floor(boxW / (fs * 0.48)));
+  const lines = Math.ceil(plain.length / perLine) + 1;
+  const boxH = lines * fs * 1.95;
+  const top = Math.min(H * 0.74 - boxH, Math.max(H * 0.42, H * 0.58 - boxH / 2));
   ctx.setTextAlignedCenter();
-  ctx.setFont(new Font("GeezaPro-Bold", Math.round(40 * k))); ctx.setTextColor(mix(st[3], st[3], 0));
-  ctx.drawTextInRect("✦", new Rect(0, top - 90 * k, W, 60 * k));
+  ctx.setFont(new Font("GeezaPro-Bold", Math.round(14 * k))); ctx.setTextColor(new Color(st[3]));
+  ctx.drawTextInRect("✦", new Rect(0, top - 28 * k, W, 20 * k));
   ctx.setFont(new Font("GeezaPro-Bold", fs)); ctx.setTextColor(new Color(st[2]));
   ctx.drawTextInRect(text, new Rect(side, top, boxW, boxH));
-  ctx.setFont(new Font("GeezaPro", Math.round(34 * k))); ctx.setTextColor(new Color(st[3]));
-  ctx.drawTextInRect(it[1], new Rect(side, top + boxH + 10 * k, boxW, 80 * k));
+  ctx.setFont(new Font("GeezaPro", Math.round(14 * k))); ctx.setTextColor(new Color(st[3]));
+  ctx.drawTextInRect(it[1], new Rect(side, top + boxH + 4 * k, boxW, 26 * k));
   return ctx.getImage();
 }
 function qiblaBearing(lat, lng) {
