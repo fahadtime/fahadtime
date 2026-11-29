@@ -127,7 +127,9 @@ function makeWallpaper() {
   // إذا اخترت خلفية من داخل البرنامج، البرنامج ينسخها (FAHADWALL:...) ونرسمها هي بالضبط
   // والوضع: fixed = تظل ثابتة حتى مع الأتمتة، auto = تتغير كل مرة
   try {
-    const pb = Pasteboard.paste();
+    const fromInput = [String(args.shortcutParameter || "")].concat(args.plainTexts || []).find(x => typeof x === "string" && x.startsWith("FAHADWALL:"));
+    let pb = fromInput || null;
+    if (!pb) { try { pb = Pasteboard.paste(); } catch (e) {} }
     if (pb && pb.startsWith("FAHADWALL:")) {
       const o = JSON.parse(pb.slice(10));
       Pasteboard.copy("");
