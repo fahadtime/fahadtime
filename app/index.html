@@ -219,6 +219,8 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 .ob .dots i.on{width:24px;background:var(--accent)}
 .ob .acts{display:grid;gap:10px;max-width:460px;width:100%;margin:0 auto}
 .ob .acts .btn{justify-content:center;min-height:54px;font-size:1.1rem}
+.adhtog{min-height:40px;padding:6px 14px;font-size:.92rem;border-radius:999px}
+.adhtog.on{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent);color:var(--accent);font-weight:700}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:1rem;z-index:30;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -503,7 +505,7 @@ function viewToday(){
     ${jp?`<section class="section"><div class="card hl banner"><div><div class="t">أذكار بعد صلاة ${PNAME(jp)}</div><div class="muted">تقبّل الله، خذ دقيقتين للأذكار</div></div><button class="btn primary" data-go="adhkar" data-acat="after">افتح الأذكار</button></div></section>`:''}
     ${notes.map(o=>`<section class="section" style="padding-block:6px"><div class="card banner"><div><div class="t">${o.t}</div><div class="muted">${o.s}</div></div>${o.kahf?`<button class="btn" data-open-surah="18">اقرأ الكهف</button>`:''}</div></section>`).join('')}
     <section class="section">
-      <div class="sec-head"><h3>مواقيت اليوم</h3><span class="muted">${method().n}</span></div>
+      <div class="sec-head"><h3>مواقيت اليوم</h3><button class="btn adhtog ${S.get('adhanOn',true)?'on':''}" data-adhtoggle="1">${S.get('adhanOn',true)?'🔔 الأذان شغّال':'🔕 الأذان مطفي'}</button></div>
       <div class="times">${PRAYERS.map(([k,nm])=>{const minor=k=='sunrise';return `<div class="prow ${minor?'minor':''} ${k==cur?'now':''}">
         <button class="check ${minor?'ghost':''}" aria-pressed="${!!trk[k]}" aria-label="صليت ${nm}" data-trk="${k}" ${minor?'tabindex="-1"':''}>${I.check}</button>
         <span class="pname">${nm}</span><span class="ptime num">${fmt(t[k])}</span></div>`}).join('')}</div>
@@ -637,7 +639,7 @@ function viewMore(){
       <label class="switch" for="s-adhan"><span>شغّل الأذان وقت الصلاة والتطبيق مفتوح</span><input id="s-adhan" type="checkbox" ${ad?'checked':''}></label>
       <button class="btn" data-test-adhan="1">${I.play}جرّب الصوت</button>
       <button class="btn primary" data-adhanics="1">🔔 أضف تنبيهات الأذان للتقويم</button>
-      <p class="small">الآيفون ما يسمح لأي موقع يشغّل صوت وهو مسكّر، فالتقويم هو اللي ينبهك وقت كل أذان حتى لو البرنامج مسكّر. اضغط الزر وبعدين <b>إضافة الكل</b>.</p>
+      <p class="small">الآيفون ما يسمح لأي موقع يشغّل صوت وهو مسكّر، فالتقويم هو اللي ينبهك وقت كل أذان حتى لو البرنامج مسكّر. اضغط الزر وبعدين <b>اشتراك</b>.</p>
     </article>
 
     <article class="card" id="settings"><h3>المدينة وطريقة الحساب</h3>
@@ -740,9 +742,11 @@ function viewHelp(){
     <article class="card" id="h-adhan"><h3>٥. تنبيه الأذان</h3>
       <ol class="steps">
         <li><span class="n">1</span><div>اضغط الزر<br><button class="btn primary" data-adhanics="1">🔔 أضف تنبيهات الأذان</button></div></li>
-        <li><span class="n">2</span><div>بيفتح التقويم، اضغط <b>إضافة الكل</b> واختر التقويم</div></li>
+        <li><span class="n">2</span><div>اضغط <b>اشتراك</b>. إذا شفت <b>إزالة التنبيهات</b> طفّها، واضغط <b>إضافة</b></div></li>
       </ol>
-      <p class="small">بيوصلك تنبيه وقت كل أذان لين آخر 2027، حتى لو البرنامج مسكّر. والبرنامج يأذّن بعد وهو مفتوح.</p></article>
+      <p class="small">بيوصلك تنبيه وقت كل أذان حتى لو البرنامج مسكّر.</p>
+      <h3>تشغيل وإطفاء</h3>
+      <p class="small">• صوت الأذان داخل البرنامج: زر <b>🔔 الأذان شغّال</b> في صفحة اليوم، ضغطة تطفيه وضغطة تشغّله.<br>• تنبيهات التقويم: افتح تطبيق <b>التقويم</b> ← <b>التقاويم</b> تحت، وشيل الصح عن <b>مواقيت الصلاة • الكويت</b> عشان توقف، وحطه عشان ترجع.</p></article>
 
     <article class="card" id="h-qibla"><h3>٦. القبلة</h3>
       <p>من <b>المزيد ← القبلة</b> اضغط <b>افتح البوصلة الحيّة</b>. اسمح بالموقع والحركة، وحط التلفون مسطّح ولفه لين تطلع الكعبة.</p>
@@ -827,7 +831,8 @@ document.addEventListener('click',e=>{
   if(d.obreplay){S.set('obDone',false);st.ob=0;return render()}
   if(d.obnext){if((st.ob||0)>=OB.length-1){S.set('obDone',true);return render()}st.ob=(st.ob||0)+1;return render()}
   if(d.obdone){S.set('obDone',true);if(d.obdone=='help')return go('help');return render()}
-  if(d.adhanics){location.href='https://fahadtime.github.io/fahadtime/app/kuwait-prayer-times.ics';return}
+  if(d.adhtoggle){const v=!S.get('adhanOn',true);S.set('adhanOn',v);toast(v?'تم تشغيل الأذان':'تم إطفاء الأذان');return render()}
+  if(d.adhanics){location.href='webcal://fahadtime.github.io/fahadtime/app/kuwait-prayer-times.ics';return}
   if(d.widgetsetup){copy(document.getElementById('widget-src').textContent.trim());setTimeout(()=>{location.href='scriptable:///'},700);return}
   if(d.testAdhan)return playAdhan();
   if(d.wmode){S.set('wmode',d.wmode);render();document.getElementById('wall')?.scrollIntoView();return}
