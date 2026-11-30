@@ -222,7 +222,8 @@ if (config.runsInApp && !config.runsInWidget) {
 const fam = config.widgetFamily || "medium";
 const w = new ListWidget();
 const nextHour = new Date(Math.ceil(now.getTime() / 3600e3) * 3600e3 + 5e3);
-w.refreshAfterDate = new Date(Math.min(nextAt.getTime() + 60e3, nextHour.getTime()));
+// نطلب تحديث على وقت الأذان بالضبط، عشان العداد ما يكمّل تصاعدي بعد الأذان
+w.refreshAfterDate = new Date(Math.min(nextAt.getTime() + 2e3, nextHour.getTime()));
 
 if (fam.startsWith("accessory")) {
   // شاشة القفل
