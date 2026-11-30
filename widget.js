@@ -151,7 +151,7 @@ function makeWallpaper() {
   const plain = text.replace(/[\u064B-\u0652\u0670]/g, "");
   const fs = Math.round((plain.length > 55 ? 17 : plain.length > 32 ? 19 : 21) * k);
   // نقسّم السطور بأنفسنا (كلمة كلمة) عشان ما يطلع سطر واحد طويل يطلع برا الشاشة
-  const maxChars = Math.max(8, Math.floor((W * 0.6) / (fs * 0.55)));
+  const maxChars = Math.max(8, Math.floor((W * 0.5) / (fs * 0.55)));
   const words = text.split(/\s+/).filter(Boolean);
   const rows = []; let cur = "";
   const len = (t) => t.replace(/[\u064B-\u0652\u0670]/g, "").length;
