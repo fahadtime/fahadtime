@@ -221,6 +221,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 .ob .acts .btn{justify-content:center;min-height:54px;font-size:1.1rem}
 .adhtog{min-height:40px;padding:6px 14px;font-size:.92rem;border-radius:999px}
 .adhtog.on{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent);color:var(--accent);font-weight:700}
+[hidden]{display:none!important}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:1rem;z-index:30;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -443,6 +444,8 @@ function todayNotes(){const n=cityNow(),h=hijriToday(),out=[];
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(st&&st.tab=='help')render()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let toastT;function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2000)}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('تم النسخ')}catch(e){toast('ما قدرت أنسخ، حدد النص يدوياً')}}
@@ -671,33 +674,78 @@ function viewMore(){
       <div class="result" id="z-out"></div>
       <p class="small">النصاب 85 غرام ذهب عيار 24، والزكاة 2.5٪ إذا حال الحول. الأرقام اللي تطلع أول مرة مثال، حط أرقامك.</p></article>
 
-    <article class="card" id="wall"><h3>خلفية شاشة القفل</h3><p class="small">اختر الآية أو الذكر واللون، واضغط الزر تحت وتتغير خلفية شاشة القفل على طول.</p>
+    <article class="card" id="wall"><h3>خلفية شاشة القفل</h3><p class="small">${IS_ANDROID?'اختر الآية أو الذكر واللون، وحمّل الصورة وحطها خلفية.':'اختر الآية أو الذكر واللون، واضغط الزر تحت وتتغير خلفية شاشة القفل على طول.'}</p>
       <div class="grid2">
         <div class="field"><label for="w-verse">النص</label><select id="w-verse"><optgroup label="آيات">${VERSES.map((v,i)=>`<option value="${i}" ${i==st.wallV?'selected':''}>${esc(v.r)}</option>`).join('')}</optgroup><optgroup label="أذكار وأدعية">${ADHKAR.map((a,i)=>a.t&&a.t.length<=150&&a.c!='hadith'?`<option value="${VERSES.length+i}" ${VERSES.length+i==st.wallV?'selected':''}>${esc(a.t.replace(/[ً-ْ]/g,'').split(' ').slice(0,4).join(' '))}…</option>`:'').join('')}</optgroup></select></div>
         <div class="field"><label for="w-style">الطابع</label><select id="w-style"><option value="night">ليل</option><option value="dawn">فجر</option><option value="sand">رمل</option><option value="tile">فيروزي</option></select></div>
         <div class="field"><label for="w-size">حجم الخط</label><select id="w-size"><option value="1">متوسط</option><option value="1.3" selected>كبير</option><option value="1.6">كبير جداً</option></select></div>
         <div class="field"><label for="w-pos">مكان النص</label><select id="w-pos"><option value="top">فوق</option><option value="mid" selected>الوسط</option><option value="bot">تحت</option></select></div>
       </div>
-      <div class="field"><label>طريقة الخلفية</label><div class="seg" style="grid-template-columns:1fr 1fr;margin:0">${[['fixed','ثابتة'],['auto','تتغيّر كل ساعتين']].map(([k,n])=>`<button data-wmode="${k}" aria-pressed="${S.get('wmode','auto')==k}">${n}</button>`).join('')}</div>
+      <div class="field" ${IS_ANDROID?'hidden':''}><label>طريقة الخلفية</label><div class="seg" style="grid-template-columns:1fr 1fr;margin:0">${[['fixed','ثابتة'],['auto','تتغيّر كل ساعتين']].map(([k,n])=>`<button data-wmode="${k}" aria-pressed="${S.get('wmode','auto')==k}">${n}</button>`).join('')}</div>
         <p class="small">${S.get('wmode','auto')=='fixed'?'تظل الخلفية اللي تختارها ثابتة، حتى لو الأتمتة اشتغلت.':'تبدأ باللي تختاره، وبعدين تتغيّر بروحها مع كل أتمتة.'} اضغط الزر تحت عشان يتطبّق.</p></div>
-      <a class="btn" href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ أول مرة؟ أضف اختصار الخلفية</a>
-      <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية"><button class="btn primary" data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><p class="small">يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
+      <a class="btn" ${IS_ANDROID?'hidden':''} href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ أول مرة؟ أضف اختصار الخلفية</a>
+      <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية">${IS_ANDROID?`<button class="btn primary" data-dlwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">⬇️ حمّل الخلفية</button><p class="small">بعدها افتحها من المعرض ← ⋮ ← تعيين كخلفية.</p>`:''}<button class="btn ${IS_ANDROID?'':'primary'}" ${IS_ANDROID?'hidden':''} data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><p class="small" ${IS_ANDROID?'hidden':''}>يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
 
   </div></div>`}
 const OB=[
  {art:'ICON',t:'أهلاً فيك',p:'برنامجك للصلاة والقرآن والأذكار. كل شي بخط كبير وواضح، ومجاني.'},
  {art:'🕌',t:'الصلاة القادمة',p:'صفحة <b>اليوم</b> فيها كم باقي على الأذان ومواقيت اليوم. اضغط الدائرة جنب الصلاة لما تصليها.'},
  {art:'📖',t:'القرآن والأذكار',p:'المصحف كامل مع ورد يومي. وفي <b>أذكار</b> تلقى الأذكار والأدعية والمعوذات والأحاديث، كل قسم بروحه.'},
- {art:'🔔',t:'تنبيه الأذان',p:'ضيف مواقيت الأذان للتقويم بضغطة وحدة، ويوصلك التنبيه حتى لو البرنامج مسكّر.',btn:['🔔 أضف تنبيهات الأذان','adhanics']},
- {art:'🔒',t:'شاشة القفل',p:'آيات وأذكار على شاشة القفل، وخلفية تختارها من البرنامج. الخطوات كلها في صفحة <b>التعليمات</b>.'}
+ {art:'🔔',t:'تنبيه الأذان',p:'ضيف مواقيت الأذان للتقويم بضغطة وحدة، ويوصلك التنبيه حتى لو البرنامج مسكّر.',btn:IS_ANDROID?null:['🔔 أضف تنبيهات الأذان','adhanics']},
+ {art:'🔒',t:'شاشة القفل',p:IS_ANDROID?'سوّ خلفية فيها آية أو ذكر من <b>المزيد ← خلفية القفل</b>، وحمّلها وحطها خلفية. الخطوات في <b>التعليمات</b>.':'آيات وأذكار على شاشة القفل، وخلفية تختارها من البرنامج. الخطوات كلها في صفحة <b>التعليمات</b>.'}
 ];
 function viewOnboard(){const i=st.ob||0,o=OB[i],last=i==OB.length-1;const icon=document.querySelector('link[rel=apple-touch-icon]')?.href;
   return `<div class="ob" id="ob"><div class="slide"><div class="art">${o.art=='ICON'&&icon?`<img src="${icon}" alt="">`:o.art=='ICON'?'🌙':o.art}</div><h2>${o.t}</h2><p>${o.p}</p>${o.btn?`<button class="btn" data-${o.btn[1]}="1">${o.btn[0]}</button>`:''}</div>
   <div><div class="dots">${OB.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div>
   <div class="acts"><button class="btn primary" data-obnext="1">${last?'يلا نبدأ':'التالي'}</button>${last?`<button class="btn" data-obdone="help">افتح التعليمات</button>`:`<button class="btn" data-obdone="1" style="background:none;border:0;color:var(--muted)">تخطّي</button>`}</div></div></div>`}
 function viewHelp(){
+  const plat=st.hplat||(IS_ANDROID?'android':'ios');
   return `<div class="wrap"><div class="phead"><button class="btn" data-go="more" style="margin-bottom:10px">${I.back} رجوع</button><h2>التعليمات</h2><p>كل الخطوات في مكان واحد. تسويها مرة وحدة بس.</p><button class="link" data-obreplay="1" style="justify-self:start">شوف شاشة الترحيب مرة ثانية</button></div>
-  <div class="section">
+  <div class="section"><div class="seg" style="grid-template-columns:1fr 1fr;margin:0">${[['ios',' آيفون'],['android',' أندرويد / سامسونج']].map(([k,n])=>`<button data-hplat="${k}" aria-pressed="${plat==k}">${n}</button>`).join('')}</div></div>
+  ${plat=='android'?helpAndroid():helpIOS()}</div>`}
+function helpAndroid(){
+  return `<div class="section">
+    <article class="card" id="a-install"><h3>١. تركيب التطبيق على أندرويد</h3>
+      ${installEvt?`<button class="btn primary" data-install="1" style="justify-content:center;min-height:54px">📲 ركّب البرنامج الحين</button>`:''}
+      <ol class="steps">
+        <li><span class="n">1</span><div>افتح الرابط في <b>Chrome</b>:<br><b class="num" style="font-size:.9rem;word-break:break-all">fahadtime.github.io/fahadtime/app</b></div></li>
+        <li><span class="n">2</span><div>اضغط النقاط الثلاث <b>⋮</b> فوق</div></li>
+        <li><span class="n">3</span><div>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>تثبيت</b></div></li>
+        <li><span class="n">4</span><div>بتطلع أيقونة الهلال على شاشتك، افتحه منها</div></li>
+      </ol>
+      <p class="small">في متصفح سامسونج: اضغط <b>☰</b> تحت ← <b>إضافة صفحة إلى</b> ← <b>الشاشة الرئيسية</b>.</p></article>
+
+    <article class="card" id="a-adhan"><h3>٢. تنبيه الأذان</h3>
+      <p class="small">اختر وحدة من الطريقتين:</p>
+      <h3>تقويم سامسونج</h3>
+      <ol class="steps">
+        <li><span class="n">1</span><div>اضغط الزر وحمّل الملف<br><a class="btn primary" href="https://fahadtime.github.io/fahadtime/app/kuwait-prayer-times.ics" download>🔔 حمّل مواقيت الأذان</a></div></li>
+        <li><span class="n">2</span><div>افتح الملف من الإشعارات، واختر <b>التقويم</b> ← <b>حفظ</b></div></li>
+      </ol>
+      <h3>تقويم Google</h3>
+      <ol class="steps">
+        <li><span class="n">1</span><div>اضغط الزر وسجّل بحساب Google، واضغط <b>إضافة</b><br><a class="btn" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Ffahadtime.github.io%2Ffahadtime%2Fapp%2Fkuwait-prayer-times.ics" target="_blank" rel="noopener">📅 أضف لتقويم Google</a></div></li>
+        <li><span class="n">2</span><div>في تطبيق التقويم ← الإعدادات ← <b>مواقيت الصلاة • الكويت</b> ← فعّل الإشعارات</div></li>
+      </ol>
+      <p class="small">صوت الأذان داخل البرنامج تشغّله وتطفيه من زر <b>🔔 الأذان شغّال</b> في صفحة اليوم.</p></article>
+
+    <article class="card" id="a-wall"><h3>٣. خلفية فيها آية أو ذكر</h3>
+      <ol class="steps">
+        <li><span class="n">1</span><div>من <b>المزيد ← خلفية القفل</b> اختر الآية أو الذكر واللون</div></li>
+        <li><span class="n">2</span><div>اضغط <b>حمّل الخلفية</b>، وتنحفظ في الصور</div></li>
+        <li><span class="n">3</span><div>افتح الصورة من المعرض ← <b>⋮</b> ← <b>تعيين كخلفية</b> ← <b>شاشة القفل</b></div></li>
+      </ol>
+      <button class="btn" data-go="more" data-anchor="wall">افتح خلفية القفل</button></article>
+
+    <article class="card" id="a-widget"><h3>٤. الويدجت</h3>
+      <p class="small">ويدجت شاشة القفل والخلفية اللي تتغير بروحها للآيفون بس. في أندرويد ثبّت البرنامج على الشاشة الرئيسية، وتفتحه بضغطة وتشوف الصلاة القادمة وكم باقي.</p></article>
+
+    <article class="card" id="a-qibla"><h3>٥. القبلة</h3>
+      <p>من <b>المزيد ← القبلة</b> اضغط <b>افتح البوصلة الحيّة</b>. اسمح بالموقع، وحط التلفون مسطّح ولفه لين تطلع الكعبة.</p>
+      <button class="btn" data-go="more" data-anchor="qibla">افتح القبلة</button></article>
+  </div>`}
+function helpIOS(){
+  return `<div class="section">
     <div class="chips">${[['h-install','تركيب التطبيق'],['h-icon','الأيقونة'],['h-widget','ويدجت شاشة القفل'],['h-prayer','ويدجت الصلاة'],['h-wall','خلفية القفل'],['h-adhan','تنبيه الأذان'],['h-qibla','القبلة']].map(([a,n])=>`<button class="tag" data-go="help" data-anchor="${a}">${n}</button>`).join('')}</div>
 
     <article class="card" id="h-install"><h3>١. تركيب التطبيق على الآيفون</h3>${INSTALL_STEPS}</article>
@@ -751,7 +799,7 @@ function viewHelp(){
     <article class="card" id="h-qibla"><h3>٦. القبلة</h3>
       <p>من <b>المزيد ← القبلة</b> اضغط <b>افتح البوصلة الحيّة</b>. اسمح بالموقع والحركة، وحط التلفون مسطّح ولفه لين تطلع الكعبة.</p>
       <button class="btn" data-go="more" data-anchor="qibla">افتح القبلة</button></article>
-  </div></div>`}
+  </div>`}
 function qibla(lat,lng){const dl=39.8262-lng;return fix(atan2(sin(dl),cos(lat)*tan(21.4225)-sin(lat)*cos(dl)),360)}
 function compass(q){let ticks='';for(let a=0;a<360;a+=15){const L=a%90==0?10:5;ticks+=`<line x1="100" y1="12" x2="100" y2="${12+L}" stroke="var(--muted)" stroke-width="${a%90==0?2:1}" transform="rotate(${a} 100 100)"/>`}
   const tx=(x,y,t,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--${c})" font-family="IBM Plex Sans Arabic">${t}</text>`;
@@ -831,6 +879,9 @@ document.addEventListener('click',e=>{
   if(d.obreplay){S.set('obDone',false);st.ob=0;return render()}
   if(d.obnext){if((st.ob||0)>=OB.length-1){S.set('obDone',true);return render()}st.ob=(st.ob||0)+1;return render()}
   if(d.obdone){S.set('obDone',true);if(d.obdone=='help')return go('help');return render()}
+  if(d.hplat){st.hplat=d.hplat;return render()}
+  if(d.install){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}return}
+  if(d.dlwall){const a=document.createElement('a');a.href=$('#w-img').src;a.download='fahad-wallpaper.jpg';document.body.appendChild(a);a.click();a.remove();toast('تم تحميل الخلفية');return}
   if(d.adhtoggle){const v=!S.get('adhanOn',true);S.set('adhanOn',v);toast(v?'تم تشغيل الأذان':'تم إطفاء الأذان');return render()}
   if(d.adhanics){location.href='webcal://fahadtime.github.io/fahadtime/app/kuwait-prayer-times.ics';return}
   if(d.widgetsetup){copy(document.getElementById('widget-src').textContent.trim());setTimeout(()=>{location.href='scriptable:///'},700);return}
