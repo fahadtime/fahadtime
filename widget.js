@@ -287,7 +287,7 @@ if (fam.startsWith("accessory")) {
 }
 
 // الضغط على الويدجت يفتح قسم الأذكار في تطبيق فهد القناعي بدل صفحة السكربت
-w.url = "https://claude.ai/artifact/KF6joZ3GQtMTNVUFascoRj#adhkar";
+w.url = "https://fahadtime.github.io/fahadtime/app/#adhkar";
 
 if (config.runsInWidget) Script.setWidget(w);
 else await w.presentMedium();
