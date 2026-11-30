@@ -462,7 +462,7 @@ function wirdRange(w){const from=w.page,to=Math.min(604,w.page+w.per-1);return{f
 
 /* ---------- views ---------- */
 const INSTALL_STEPS=`<ol class="steps">
-  <li><span class="n">1</span><div>افتح رابط التطبيق في <b>Safari</b></div></li>
+  <li><span class="n">1</span><div>افتح هالرابط في <b>Safari</b>:<br><b class="num" style="font-size:.9rem;word-break:break-all">fahadtime.github.io/fahadtime/app</b></div></li>
   <li><span class="n">2</span><div>اضغط زر <b>المشاركة</b> (المربع والسهم). إذا ما شفته، اضغط <b>•••</b> تحت ثم <b>مشاركة</b></div></li>
   <li><span class="n">3</span><div>انزل واختر <b>إضافة إلى الشاشة الرئيسية</b>، ثم اضغط <b>إضافة</b></div></li>
   <li><span class="n">4</span><div>بيطلع لك التطبيق على الشاشة مثل أي برنامج، افتحه من هناك</div></li>
@@ -666,13 +666,14 @@ function viewMore(){
       </div>
       <div class="field"><label>طريقة الخلفية</label><div class="seg" style="grid-template-columns:1fr 1fr;margin:0">${[['fixed','ثابتة'],['auto','تتغيّر كل ساعتين']].map(([k,n])=>`<button data-wmode="${k}" aria-pressed="${S.get('wmode','auto')==k}">${n}</button>`).join('')}</div>
         <p class="small">${S.get('wmode','auto')=='fixed'?'تظل الخلفية اللي تختارها ثابتة، حتى لو الأتمتة اشتغلت.':'تبدأ باللي تختاره، وبعدين تتغيّر بروحها مع كل أتمتة.'} اضغط الزر تحت عشان يتطبّق.</p></div>
-      <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية"><button class="btn primary" data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><p class="small">يفتح اختصار «خلفية» ويركّبها بروحه. تحتاج تكون مسوي الاختصار (شوف التعليمات ٤). وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
+      <a class="btn" href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ أول مرة؟ أضف اختصار الخلفية</a>
+      <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية"><button class="btn primary" data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><p class="small">يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
 
   </div></div>`}
 function viewHelp(){
   return `<div class="wrap"><div class="phead"><button class="btn" data-go="more" style="margin-bottom:10px">${I.back} رجوع</button><h2>التعليمات</h2><p>كل الخطوات في مكان واحد. تسويها مرة وحدة بس.</p></div>
   <div class="section">
-    <div class="chips">${[['h-install','تركيب التطبيق'],['h-icon','الأيقونة'],['h-widget','ويدجت شاشة القفل'],['h-prayer','ويدجت الصلاة'],['h-wall','الخلفية التلقائية'],['h-adhan','تنبيه الأذان'],['h-qibla','القبلة']].map(([a,n])=>`<button class="tag" data-go="help" data-anchor="${a}">${n}</button>`).join('')}</div>
+    <div class="chips">${[['h-install','تركيب التطبيق'],['h-icon','الأيقونة'],['h-widget','ويدجت شاشة القفل'],['h-prayer','ويدجت الصلاة'],['h-wall','خلفية القفل'],['h-adhan','تنبيه الأذان'],['h-qibla','القبلة']].map(([a,n])=>`<button class="tag" data-go="help" data-anchor="${a}">${n}</button>`).join('')}</div>
 
     <article class="card" id="h-install"><h3>١. تركيب التطبيق على الآيفون</h3>${INSTALL_STEPS}</article>
 
@@ -700,24 +701,18 @@ function viewHelp(){
         <li><span class="n">3</span><div>في خانة <b>Parameter</b> اكتب: <b>صلاة</b></div></li>
       </ol></article>
 
-    <article class="card" id="h-wall"><h3>٤. خلفية تتغيّر بروحها كل ساعتين</h3>
-      <h3>أولاً: الاختصار</h3>
+    <article class="card" id="h-wall"><h3>٤. خلفية شاشة القفل من داخل البرنامج</h3>
       <ol class="steps">
-        <li><span class="n">1</span><div>افتح تطبيق <b>الاختصارات</b> واضغط <b>+</b> فوق</div></li>
-        <li><span class="n">2</span><div>اضغط <b>إضافة إجراء</b>، واكتب <b>Scriptable</b>، واختر <b>Run Script</b></div></li>
-        <li><span class="n">3</span><div>اختر سكربت <b>فهد القناعي</b>، وطفّ <b>فتح عند التشغيل</b> و<b>إظهار عند التشغيل</b></div></li>
-        <li><span class="n">4</span><div>ابحث عن <b>تعيين صورة الخلفية</b> واختره، وخله على <b>شاشة القفل والشاشة الرئيسية</b></div></li>
-        <li><span class="n">5</span><div>اضغط السهم <b>›</b> وطفّ <b>إظهار المعاينة</b> و<b>اقتصاص إلى العنصر</b></div></li>
-        <li><span class="n">6</span><div>سمّ الاختصار <b>خلفية</b> واضغط <b>تم</b>. اضغط عليه مرة وشوف شاشة القفل</div></li>
+        <li><span class="n">1</span><div>سوّ خطوة <b>٢</b> فوق (سكربت <b>فهد القناعي</b> في Scriptable)</div></li>
+        <li><span class="n">2</span><div>اضغط الزر وبعدين <b>إضافة اختصار</b><br><a class="btn primary" href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener">➕ أضف اختصار الخلفية</a></div></li>
+        <li><span class="n">3</span><div>خلاص. من <b>المزيد ← خلفية القفل</b> اختر الآية أو الذكر، وثابتة أو متغيرة، واضغط <b>عيّنها خلفية</b></div></li>
       </ol>
-      <h3>ثانياً: يشتغل بروحه</h3>
+      <h3>اختياري: تتغيّر بروحها كل ساعتين</h3>
       <ol class="steps">
-        <li><span class="n">7</span><div>في الاختصارات اضغط <b>الأتمتة</b> تحت، ثم <b>+</b></div></li>
-        <li><span class="n">8</span><div>اختر <b>وقت من اليوم</b>، وحط <b>5:00 ص</b>، <b>يوميًا</b>، و<b>تشغيل فورًا</b>، ثم <b>التالي</b></div></li>
-        <li><span class="n">9</span><div>اختر اختصار <b>خلفية</b>. خلاص</div></li>
-        <li><span class="n">10</span><div>كرّر للأوقات: 7، 9، 11 ص، و1، 3، 5، 7، 9، 11 م</div></li>
+        <li><span class="n">4</span><div>في الاختصارات اضغط <b>الأتمتة</b> ← <b>+</b> ← <b>وقت من اليوم</b>، حط <b>5:00 ص</b> <b>يوميًا</b> و<b>تشغيل فورًا</b></div></li>
+        <li><span class="n">5</span><div>اختر اختصار <b>خلفية</b>، وكرّر للأوقات: 7، 9، 11 ص، و1، 3، 5، 7، 9، 11 م</div></li>
       </ol>
-      <p class="small">كل ضغطة تطلع آية أو ذكر أو دعاء جديد. لازم خلفيتك الحالية تكون صورة، مو من خلفيات أبل الجاهزة.</p></article>
+      <p class="small">لازم خلفيتك الحالية تكون صورة، مو من خلفيات أبل الجاهزة. وإذا سألك «السماح باللصق؟» اختر سماح.</p></article>
 
     <article class="card" id="h-adhan"><h3>٥. تنبيه الأذان</h3>
       <p>التطبيق يأذّن وهو مفتوح. وعشان يوصلك التنبيه وهو مسكّر، ركّب ملف مواقيت الكويت في التقويم مرة وحدة، وبيذكّرك وقت كل صلاة.</p>
