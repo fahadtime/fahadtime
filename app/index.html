@@ -208,6 +208,17 @@ nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:600px;ma
 nav.tabs button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:.78rem;color:var(--muted);padding:6px 0;font-weight:600}
 nav.tabs button svg{width:27px;height:27px}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
+.ob{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;grid-template-rows:1fr auto;padding:calc(env(safe-area-inset-top,0px) + 24px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px))}
+.ob .slide{display:grid;align-content:center;justify-items:center;text-align:center;gap:16px;max-width:460px;margin:0 auto}
+.ob .art{width:150px;height:150px;border-radius:36px;display:grid;place-items:center;font-size:4.2rem;background:linear-gradient(170deg,#0B1F4A,#3D86D2);box-shadow:var(--shadow)}
+.ob .art img{width:100%;height:100%;border-radius:36px}
+.ob h2{font-size:1.9rem}
+.ob p{margin:0;color:var(--muted);font-size:1.1rem;line-height:1.9}
+.ob .dots{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.ob .dots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
+.ob .dots i.on{width:24px;background:var(--accent)}
+.ob .acts{display:grid;gap:10px;max-width:460px;width:100%;margin:0 auto}
+.ob .acts .btn{justify-content:center;min-height:54px;font-size:1.1rem}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:1rem;z-index:30;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -625,7 +636,8 @@ function viewMore(){
     <article class="card" id="adhan-set"><h3>الأذان</h3>
       <label class="switch" for="s-adhan"><span>شغّل الأذان وقت الصلاة والتطبيق مفتوح</span><input id="s-adhan" type="checkbox" ${ad?'checked':''}></label>
       <button class="btn" data-test-adhan="1">${I.play}جرّب الصوت</button>
-      <p class="small">الآيفون ما يسمح لأي موقع يشغّل صوت وهو مسكّر. عشان كذا ركّب ملف التقويم، وهو اللي بينبهك وقت كل أذان حتى لو التطبيق مسكّر.</p>
+      <button class="btn primary" data-adhanics="1">🔔 أضف تنبيهات الأذان للتقويم</button>
+      <p class="small">الآيفون ما يسمح لأي موقع يشغّل صوت وهو مسكّر، فالتقويم هو اللي ينبهك وقت كل أذان حتى لو البرنامج مسكّر. اضغط الزر وبعدين <b>إضافة الكل</b>.</p>
     </article>
 
     <article class="card" id="settings"><h3>المدينة وطريقة الحساب</h3>
@@ -670,8 +682,19 @@ function viewMore(){
       <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية"><button class="btn primary" data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><p class="small">يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
 
   </div></div>`}
+const OB=[
+ {art:'ICON',t:'أهلاً فيك',p:'برنامجك للصلاة والقرآن والأذكار. كل شي بخط كبير وواضح، ومجاني.'},
+ {art:'🕌',t:'الصلاة القادمة',p:'صفحة <b>اليوم</b> فيها كم باقي على الأذان ومواقيت اليوم. اضغط الدائرة جنب الصلاة لما تصليها.'},
+ {art:'📖',t:'القرآن والأذكار',p:'المصحف كامل مع ورد يومي. وفي <b>أذكار</b> تلقى الأذكار والأدعية والمعوذات والأحاديث، كل قسم بروحه.'},
+ {art:'🔔',t:'تنبيه الأذان',p:'ضيف مواقيت الأذان للتقويم بضغطة وحدة، ويوصلك التنبيه حتى لو البرنامج مسكّر.',btn:['🔔 أضف تنبيهات الأذان','adhanics']},
+ {art:'🔒',t:'شاشة القفل',p:'آيات وأذكار على شاشة القفل، وخلفية تختارها من البرنامج. الخطوات كلها في صفحة <b>التعليمات</b>.'}
+];
+function viewOnboard(){const i=st.ob||0,o=OB[i],last=i==OB.length-1;const icon=document.querySelector('link[rel=apple-touch-icon]')?.href;
+  return `<div class="ob" id="ob"><div class="slide"><div class="art">${o.art=='ICON'&&icon?`<img src="${icon}" alt="">`:o.art=='ICON'?'🌙':o.art}</div><h2>${o.t}</h2><p>${o.p}</p>${o.btn?`<button class="btn" data-${o.btn[1]}="1">${o.btn[0]}</button>`:''}</div>
+  <div><div class="dots">${OB.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div>
+  <div class="acts"><button class="btn primary" data-obnext="1">${last?'يلا نبدأ':'التالي'}</button>${last?`<button class="btn" data-obdone="help">افتح التعليمات</button>`:`<button class="btn" data-obdone="1" style="background:none;border:0;color:var(--muted)">تخطّي</button>`}</div></div></div>`}
 function viewHelp(){
-  return `<div class="wrap"><div class="phead"><button class="btn" data-go="more" style="margin-bottom:10px">${I.back} رجوع</button><h2>التعليمات</h2><p>كل الخطوات في مكان واحد. تسويها مرة وحدة بس.</p></div>
+  return `<div class="wrap"><div class="phead"><button class="btn" data-go="more" style="margin-bottom:10px">${I.back} رجوع</button><h2>التعليمات</h2><p>كل الخطوات في مكان واحد. تسويها مرة وحدة بس.</p><button class="link" data-obreplay="1" style="justify-self:start">شوف شاشة الترحيب مرة ثانية</button></div>
   <div class="section">
     <div class="chips">${[['h-install','تركيب التطبيق'],['h-icon','الأيقونة'],['h-widget','ويدجت شاشة القفل'],['h-prayer','ويدجت الصلاة'],['h-wall','خلفية القفل'],['h-adhan','تنبيه الأذان'],['h-qibla','القبلة']].map(([a,n])=>`<button class="tag" data-go="help" data-anchor="${a}">${n}</button>`).join('')}</div>
 
@@ -688,7 +711,7 @@ function viewHelp(){
     <article class="card" id="h-widget"><h3>٢. آيات وأذكار على شاشة القفل</h3>
       <ol class="steps">
         <li><span class="n">1</span><div>نزّل تطبيق <b>Scriptable</b> المجاني<br><a class="btn" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">فتح الآب ستور</a></div></li>
-        <li><span class="n">2</span><div>انسخ الكود، وافتح Scriptable، واضغط <b>+</b> والصق، وسمّه <b>فهد القناعي</b><br><button class="btn primary" data-copywidget="1">${I.copy}نسخ الكود</button></div></li>
+        <li><span class="n">2</span><div>اضغط الزر: بينسخ الكود ويفتح Scriptable. اضغط <b>+</b> والصق، وسمّه <b>فهد القناعي</b> (اضغط العنوان فوق)<br><button class="btn primary" data-widgetsetup="1">${I.copy}انسخ وافتح Scriptable</button></div></li>
         <li><span class="n">3</span><div>اضغط مطوّل على شاشة القفل ثم <b>تخصيص</b> ثم <b>شاشة القفل</b> ثم <b>إضافة أدوات</b>، واختر Scriptable (المستطيل)</div></li>
         <li><span class="n">4</span><div>اضغط على الأداة واختر سكربت <b>فهد القناعي</b></div></li>
       </ol>
@@ -715,8 +738,11 @@ function viewHelp(){
       <p class="small">لازم خلفيتك الحالية تكون صورة، مو من خلفيات أبل الجاهزة. وإذا سألك «السماح باللصق؟» اختر سماح.</p></article>
 
     <article class="card" id="h-adhan"><h3>٥. تنبيه الأذان</h3>
-      <p>التطبيق يأذّن وهو مفتوح. وعشان يوصلك التنبيه وهو مسكّر، ركّب ملف مواقيت الكويت في التقويم مرة وحدة، وبيذكّرك وقت كل صلاة.</p>
-      <button class="btn" data-go="more" data-anchor="adhan-set">إعدادات الأذان</button></article>
+      <ol class="steps">
+        <li><span class="n">1</span><div>اضغط الزر<br><button class="btn primary" data-adhanics="1">🔔 أضف تنبيهات الأذان</button></div></li>
+        <li><span class="n">2</span><div>بيفتح التقويم، اضغط <b>إضافة الكل</b> واختر التقويم</div></li>
+      </ol>
+      <p class="small">بيوصلك تنبيه وقت كل أذان لين آخر 2027، حتى لو البرنامج مسكّر. والبرنامج يأذّن بعد وهو مفتوح.</p></article>
 
     <article class="card" id="h-qibla"><h3>٦. القبلة</h3>
       <p>من <b>المزيد ← القبلة</b> اضغط <b>افتح البوصلة الحيّة</b>. اسمح بالموقع والحركة، وحط التلفون مسطّح ولفه لين تطلع الكعبة.</p>
@@ -770,7 +796,7 @@ function applyLook(){const r=document.documentElement,sk=S.get('skin','');if(sk)
 /* ---------- render + events ---------- */
 function render(){
   const V={today:viewToday,quran:viewQuran,adhkar:viewAdhkar,sebha:viewSebha,more:viewMore,help:viewHelp}[st.tab]||viewToday;
-  $('#app').innerHTML=V();
+  $('#app').innerHTML=V()+(S.get('obDone',false)?'':viewOnboard());
   $('#tabs').innerHTML=TABS.map(([k,n,ic])=>`<button data-tab="${k}" ${st.tab==k||(st.tab=='help'&&k=='more')?'aria-current="page"':''}>${ic}<span>${n}</span></button>`).join('');
   if(st.tab=='more'){calcZakat();drawWall();$('#s-qfont').value=S.get('qfont','amiri')}
   tick();
@@ -798,6 +824,11 @@ document.addEventListener('click',e=>{
   if(d.copyh!=null){const a=ADHKAR[+d.copyh];return copy(`${a.t} (${a.s})`)}
   if(d.skin!=null){S.set('skin',d.skin);applyLook();return render()}
   if(d.hideInstall){S.set('installHidden',true);toast('حيّاك الله');return render()}
+  if(d.obreplay){S.set('obDone',false);st.ob=0;return render()}
+  if(d.obnext){if((st.ob||0)>=OB.length-1){S.set('obDone',true);return render()}st.ob=(st.ob||0)+1;return render()}
+  if(d.obdone){S.set('obDone',true);if(d.obdone=='help')return go('help');return render()}
+  if(d.adhanics){location.href='https://fahadtime.github.io/fahadtime/app/kuwait-prayer-times.ics';return}
+  if(d.widgetsetup){copy(document.getElementById('widget-src').textContent.trim());setTimeout(()=>{location.href='scriptable:///'},700);return}
   if(d.testAdhan)return playAdhan();
   if(d.wmode){S.set('wmode',d.wmode);render();document.getElementById('wall')?.scrollIntoView();return}
   if(d.setwall){const vi=+$('#w-verse').value,isQ=vi<VERSES.length,a=isQ?null:ADHKAR[vi-VERSES.length];
@@ -838,6 +869,7 @@ setInterval(tick,1000);
 function fromHash(){const h=(location.hash||'').slice(1);if(TABS.some(t=>t[0]==h)||h=='help')st.tab=h;if(h=='install'||h=='lock'||h=='autowall')st.tab='help'}
 window.addEventListener('hashchange',()=>{fromHash();render();window.scrollTo(0,0)});
 fromHash();applyLook();render();loadQuran();
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 
 </body>
