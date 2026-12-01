@@ -53,7 +53,8 @@ h2{font-family:var(--f-display);font-weight:700;font-size:1.65rem;margin:0;line-
 h3{font-size:1rem;font-weight:700;color:var(--fg);margin:0}
 .muted{color:var(--muted)}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
-.section{padding-block:16px;display:grid;gap:12px}
+.section{padding-block:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.section>*,.card>*{min-width:0}
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .link{background:none;border:0;color:var(--accent);font-weight:600;padding:4px 0}
 
@@ -100,7 +101,8 @@ h3{font-size:1rem;font-weight:700;color:var(--fg);margin:0}
 .check[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .check[aria-pressed="true"] svg{opacity:1}
 .check.ghost{visibility:hidden}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.day span{white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
 .day{display:grid;justify-items:center;gap:2px;font-size:.78rem;color:var(--muted)}
 .ring{width:38px;height:38px}
 .day.today{color:var(--fg);font-weight:700}
@@ -204,7 +206,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* tabs */
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:600px;margin:0 auto}
+nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:600px;margin:0 auto}
 nav.tabs button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:.78rem;color:var(--muted);padding:6px 0;font-weight:600}
 nav.tabs button svg{width:27px;height:27px}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
@@ -491,7 +493,7 @@ function viewToday(){
   const cur=[...FARD].reverse().find(k=>t[k]<=n.min);
   const sk=SKIES[period(t,n.min)],h=hijriToday();
   const vi=Math.floor(Date.UTC(n.y,n.m-1,n.d)/864e5)%VERSES.length;
-  const week=[...Array(7)].map((_,i)=>{const off=i-6,k=dkey(off),r=S.get('trk:'+k,{});return{c:FARD.filter(f=>r[f]).length,l:new Intl.DateTimeFormat('ar',{weekday:'short',timeZone:'UTC'}).format(new Date(k+'T12:00:00Z')),today:off==0}});
+  const week=[...Array(7)].map((_,i)=>{const off=i-6,k=dkey(off),r=S.get('trk:'+k,{});return{c:FARD.filter(f=>r[f]).length,l:new Intl.DateTimeFormat('ar',{weekday:'short',timeZone:'UTC'}).format(new Date(k+'T12:00:00Z')).replace(/^ال/,''),today:off==0}});
   const jp=justPrayed(),notes=todayNotes(),w=wird(),wr=wirdRange(w),wdone=w.done==dkey();
   return `
   <header class="sky" style="background:linear-gradient(170deg,${sk[0]},${sk[1]})">
