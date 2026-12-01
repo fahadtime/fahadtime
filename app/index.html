@@ -487,6 +487,7 @@ function viewToday(){
   const t=dayTimes(),n=cityNow(),trk=S.get('trk:'+dkey(),{});
   let next=FARD.find(k=>t[k]>n.min),nextMin;
   if(next)nextMin=t[next];else{next='fajr';nextMin=dayTimes(1).fajr+1440}
+  const IQ={fajr:25,dhuhr:20,asr:20,maghrib:10,isha:20};const iqk=FARD.find(k=>n.min>=t[k]&&n.min<t[k]+IQ[k]);
   const cur=[...FARD].reverse().find(k=>t[k]<=n.min);
   const sk=SKIES[period(t,n.min)],h=hijriToday();
   const vi=Math.floor(Date.UTC(n.y,n.m-1,n.d)/864e5)%VERSES.length;
@@ -497,9 +498,9 @@ function viewToday(){
     <div class="wrap">
       <div class="sky-top"><div class="brand">${I.star}<span>فهد القناعي</span></div><button class="chip" data-go="more" data-anchor="settings">${esc(city().n)}</button></div>
       <div class="dates">${esc(gregorianLabel())}<br>${esc(hijriLabel(h))}</div>
-      <div><div class="next-label">الصلاة القادمة</div><div class="next-name">${PNAME(next)}</div></div>
-      <div class="countdown num" id="cd" data-target="${nextMin}">--:--:--</div>
-      <div class="next-at">الأذان <span class="num">${fmt(nextMin)}</span> • وقت ${sk[2]}</div>
+      <div><div class="next-label">${iqk?'أذّن '+PNAME(iqk)+'، باقي على الإقامة':'الصلاة القادمة'}</div><div class="next-name">${iqk?'إقامة '+PNAME(iqk):PNAME(next)}</div></div>
+      <div class="countdown num" id="cd" data-target="${iqk?t[iqk]+IQ[iqk]:nextMin}">--:--:--</div>
+      <div class="next-at">${iqk?'الإقامة <span class="num">'+fmt(t[iqk]+IQ[iqk])+'</span> • بعدها '+PNAME(next)+' <span class="num">'+fmt(nextMin)+'</span>':'الأذان <span class="num">'+fmt(nextMin)+'</span> • وقت '+sk[2]}</div>
     </div>
   </header>
   <div class="wrap">
