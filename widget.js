@@ -232,7 +232,7 @@ if (fam.startsWith("accessory")) {
   } else if (fam === "accessoryCircular") {
     w.addSpacer();
     const n = w.addText(NAMES[nextKey]); n.font = Font.boldSystemFont(12); n.centerAlignText(); n.minimumScaleFactor = .6;
-    const d = w.addDate(nextAt); d.applyTimerStyle(); d.font = Font.systemFont(11); d.centerAlignText(); d.minimumScaleFactor = .6;
+    const d = w.addDate(nextAt); d.applyRelativeStyle(); d.font = Font.systemFont(11); d.centerAlignText(); d.minimumScaleFactor = .5;
     w.addSpacer();
   } else if (/صلا|صلاة|prayer/i.test(String(args.widgetParameter || ""))) {
     // المستطيل (Parameter فيه «صلاة»): الصلاة الجاية ووقتها وكم باقي
@@ -241,8 +241,15 @@ if (fam.startsWith("accessory")) {
     top.addSpacer(8);
     const t = top.addText(fmt(nextAt)); t.font = Font.semiboldSystemFont(18);
     const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-    const l = row.addText("باقي "); l.font = new Font("Geeza Pro", 16); l.textOpacity = .85;
-    const d = row.addDate(nextAt); d.applyTimerStyle(); d.font = Font.boldMonospacedSystemFont(20);
+    // الآيفون يحدّث الويدجت متأخر شوي بعد الأذان، والعداد العادي يكمّل تصاعدي.
+    // عشان كذا نكتبها بالكلمات: «خلال ٣٥ دقيقة» قبل الأذان، و«قبل دقيقتين» بعده، فما تغلط أبد.
+    const STYLE = String(args.widgetParameter || "");
+    if (/ثواني|عداد|timer/i.test(STYLE)) {
+      const l = row.addText("باقي "); l.font = new Font("Geeza Pro", 16); l.textOpacity = .85;
+      const d = row.addDate(nextAt); d.applyTimerStyle(); d.font = Font.boldMonospacedSystemFont(20);
+    } else {
+      const d = row.addDate(nextAt); d.applyRelativeStyle(); d.font = new Font("Geeza Pro-Bold", 17); d.minimumScaleFactor = .7;
+    }
     w.setPadding(0, 4, 0, 4);
   } else {
     // المستطيل: آية أو ذكر يتغيّر كل ساعة
