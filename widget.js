@@ -6,7 +6,7 @@
 const CITY = { name: "الكويت", lat: 29.3759, lng: 47.9774, tz: 3 };
 const METHOD = { fajr: 18, isha: 17.5 };
 const ADJ = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
-// تعديل بدون لصق: اضغط مطوّل على الويدجت ← Edit Widget ← Parameter واكتب الدقايق بالترتيب
+// تعديل بدون لصق: اضغط مطوّل على الويدجت ← Edit Widget ← Parameter واكتب الدقائق بالترتيب
 // فجر,ظهر,عصر,مغرب,عشاء   مثال: 0,-1,0,0,0
 try { const p = String(args.widgetParameter || "").split(/[,،\s]+/).filter(x => x !== "" && !isNaN(Number(x))).map(Number);
   ["fajr","dhuhr","asr","maghrib","isha"].forEach((k, i) => { if (Number.isFinite(p[i])) ADJ[k] = p[i]; }); } catch (e) {}
@@ -40,7 +40,7 @@ const ADHKAR = [
   ["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "ذكر • البخاري ومسلم"],
   ["لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "ذكر • البخاري ومسلم"],
   ["أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", "استغفار • البخاري"],
-  ["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", "صلاة على النبي ﷺ"],
+  ["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", "الصلاة على النبي ﷺ"],
   ["سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ", "ذكر • مسلم"],
   ["لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ", "دعاء • الأنبياء ٨٧"],
   ["حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ", "دعاء • التوبة ١٢٩"],
@@ -88,7 +88,7 @@ const now = new Date();
 const today = timesFor(0);
 let nextKey = FARD.find(k => today[k] > now), nextAt;
 if (nextKey) nextAt = today[nextKey]; else { nextKey = "fajr"; nextAt = timesFor(1).fajr; }
-// الإقامة (بالدقايق بعد الأذان، مثل أغلب مساجد الكويت): بعد الأذان نعد تنازلي للإقامة، وبعدها للأذان الجاي
+// الإقامة (بالدقائق بعد الأذان، مثل أغلب مساجد الكويت): بعد الأذان نعد تنازلي للإقامة، وبعدها للأذان الجاي
 const IQAMA = { fajr: 25, dhuhr: 20, asr: 20, maghrib: 10, isha: 20 };
 let iqKey = null, iqAt = null;
 for (const k of FARD) { const a = today[k], q = new Date(a.getTime() + IQAMA[k] * 60e3); if (now >= a && now < q) { iqKey = k; iqAt = q; } }
@@ -201,7 +201,7 @@ async function showQibla() {
   function on(e){const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(360-(e.alpha||0));dial.style.transform='rotate('+(-h)+'deg)';
     let d=Math.abs(((Q-h)%360+540)%360-180);st.textContent=d<5?'✓ أنت على القبلة':'لف '+(((Q-h+360)%360)<180?'يمين':'يسار')+' '+Math.round(d)+'°';st.className=d<5?'ok':''}
   document.getElementById('go').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){st.textContent='ما سمحت للبوصلة';return}}
-    window.addEventListener('deviceorientation',on);document.getElementById('go').style.display='none'}catch(err){st.textContent='البوصلة ما اشتغلت هني. استخدم تطبيق البوصلة على ${q.toFixed(0)}°'}};
+    window.addEventListener('deviceorientation',on);document.getElementById('go').style.display='none'}catch(err){st.textContent='البوصلة ما اشتغلت هنا. استخدم تطبيق البوصلة على ${q.toFixed(0)}°'}};
   </script></body></html>`;
   const wv = new WebView(); await wv.loadHTML(html); await wv.present(true);
 }
@@ -217,7 +217,7 @@ if (MODE === "خلفية" || MODE === "wallpaper" || (args.plainTexts || []).joi
 }
 if (MODE === "قبلة" || MODE === "qibla") { Safari.open("https://qiblafinder.withgoogle.com/"); Script.complete(); return; }
 if (config.runsInApp && !config.runsInWidget) {
-  const a = new Alert(); a.title = "فهد القناعي"; a.message = "شنو تبي؟";
+  const a = new Alert(); a.title = "فهد القناعي"; a.message = "اختر";
   a.addAction("🧭 القبلة"); a.addAction("🖼️ معاينة الخلفية"); a.addAction("الويدجت"); a.addCancelAction("إلغاء");
   const c = await a.presentSheet();
   if (c === 0) { Safari.open("https://qiblafinder.withgoogle.com/"); Script.complete(); return; }
