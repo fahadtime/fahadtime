@@ -252,7 +252,7 @@ if (code) {
   await new AsyncFunction(code)();
 } else {
   const w = new ListWidget();
-  const t = w.addText("افتح Scriptable مرة وحدة وانت متصل بالإنترنت");
+  const t = w.addText("افتح Scriptable مرة وحدة وأنت متصل بالإنترنت");
   t.font = Font.systemFont(13);
   Script.setWidget(w);
   Script.complete();
@@ -363,13 +363,13 @@ const ADHKAR=[
  {c:'hadith',t:'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا، سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ',s:'مسلم',n:0},
  {c:'hadith',t:'اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ، وَأَتْبِعِ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا، وَخَالِقِ النَّاسَ بِخُلُقٍ حَسَنٍ',s:'الترمذي',n:0},
  {c:'hadith',t:'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',s:'الترمذي',n:0},
- {c:'ride',t:'بِسْمِ اللَّهِ',s:'عند وضع الرجل في السيارة',n:3},
+ {c:'ride',t:'بِسْمِ اللَّهِ',s:'عند ركوب السيارة',n:3},
  {c:'ride',t:'الْحَمْدُ لِلَّهِ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',s:'دعاء الركوب • أبو داود والترمذي',n:1},
  {c:'ride',t:'الْحَمْدُ لِلَّهِ',s:'ثلاث مرات',n:3},
  {c:'ride',t:'اللَّهُ أَكْبَرُ',s:'ثلاث مرات',n:3},
  {c:'ride',t:'سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',s:'أبو داود والترمذي',n:1},
  {c:'travel',t:'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ',s:'دعاء السفر • مسلم',n:1},
- {c:'travel',t:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',s:'إذا نزلت مكان • مسلم',n:1},
+ {c:'travel',t:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',s:'عند نزول مكان • مسلم',n:1},
  {c:'travel',t:'أَسْتَوْدِعُكَ اللَّهَ الَّذِي لَا تَضِيعُ وَدَائِعُهُ',s:'توديع المسافر • ابن ماجه',n:1},
  {c:'travel',t:'آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ',s:'عند الرجوع من السفر • مسلم',n:1}
 ];
@@ -448,7 +448,7 @@ const IS_ANDROID=/Android/i.test(navigator.userAgent);
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(st&&st.tab=='help')render()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let toastT;function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2000)}
-async function copy(text){try{await navigator.clipboard.writeText(text);toast('تم النسخ')}catch(e){toast('ما قدرت أنسخ، حدد النص يدوياً')}}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('تم النسخ')}catch(e){toast('ما قدرت أنسخ، حدّد النص يدويًا')}}
 const I={
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.7 1.2 5.3 3 1.6-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>',
@@ -505,11 +505,11 @@ function viewToday(){
   </header>
   <div class="wrap">
     ${S.get('installHidden',false)?'':`<section class="section"><div class="card hl banner"><div><div class="t">أول مرة؟</div><div class="muted">التركيب، الويدجت، والخلفية، كلها في صفحة التعليمات</div></div><div class="row" style="margin:0"><button class="btn primary" data-go="help">التعليمات</button><button class="btn" data-hide-install="1">إخفاء</button></div></div></section>`}
-    <section class="section" style="padding-block:6px"><button class="card banner helpcard" style="margin:0" data-go="more" data-anchor="wall"><div><div class="t">🔒 خلفية شاشة القفل</div><div class="muted">اختر آية أو ذكر وعيّنه بضغطة</div></div><span class="btn">اختر</span></button></section>
+    <section class="section" style="padding-block:6px"><button class="card banner helpcard" style="margin:0" data-go="more" data-anchor="wall"><div><div class="t">🔒 خلفية شاشة القفل</div><div class="muted">اختر آية أو ذكرًا وعيّنه بضغطة</div></div><span class="btn">اختر</span></button></section>
     ${jp?`<section class="section"><div class="card hl banner"><div><div class="t">أذكار بعد صلاة ${PNAME(jp)}</div><div class="muted">تقبّل الله، خذ دقيقتين للأذكار</div></div><button class="btn primary" data-go="adhkar" data-acat="after">افتح الأذكار</button></div></section>`:''}
     ${notes.map(o=>`<section class="section" style="padding-block:6px"><div class="card banner"><div><div class="t">${o.t}</div><div class="muted">${o.s}</div></div>${o.kahf?`<button class="btn" data-open-surah="18">اقرأ الكهف</button>`:''}</div></section>`).join('')}
     <section class="section">
-      <div class="sec-head"><h3>مواقيت اليوم</h3><button class="btn adhtog ${S.get('adhanOn',true)?'on':''}" data-adhtoggle="1">${S.get('adhanOn',true)?'🔔 الأذان شغّال':'🔕 الأذان مطفي'}</button></div>
+      <div class="sec-head"><h3>مواقيت اليوم</h3><button class="btn adhtog ${S.get('adhanOn',true)?'on':''}" data-adhtoggle="1">${S.get('adhanOn',true)?'🔔 الأذان شغّال':'🔕 الأذان مُطفأ'}</button></div>
       <div class="times">${PRAYERS.map(([k,nm])=>{const minor=k=='sunrise';return `<div class="prow ${minor?'minor':''} ${k==cur?'now':''}">
         <button class="check ${minor?'ghost':''}" aria-pressed="${!!trk[k]}" aria-label="صليت ${nm}" data-trk="${k}" ${minor?'tabindex="-1"':''}>${I.check}</button>
         <span class="pname">${nm}</span><span class="ptime num">${fmt(t[k])}</span></div>`}).join('')}</div>
@@ -518,7 +518,7 @@ function viewToday(){
     <section class="section">
       <h3>ورد اليوم</h3>
       <div class="card">
-        <div class="banner"><div><div class="t">صفحة <span class="num">${wr.from}</span> إلى <span class="num">${wr.to}</span></div><div class="muted">${wdone?'خلّصت ورد اليوم، ما شاء الله':'من خطة '+w.per+' صفحة باليوم'}</div></div>
+        <div class="banner"><div><div class="t">صفحة <span class="num">${wr.from}</span> إلى <span class="num">${wr.to}</span></div><div class="muted">${wdone?'خلّصت ورد اليوم، ما شاء الله':'من خطة '+w.per+' صفحة في اليوم'}</div></div>
         <button class="btn primary" data-open-page="${wr.from}">${I.book}اقرأ</button></div>
         <div class="bar"><i style="width:${((w.page-1)/604*100).toFixed(1)}%"></i></div>
         <div class="stats"><span>الختمة <b class="num">${((w.page-1)/604*100).toFixed(0)}%</b></span><span>ختمات مكتملة <b class="num">${w.khatmas}</b></span></div>
@@ -530,7 +530,7 @@ function viewToday(){
     </section>
     <section class="section">
       <div class="sec-head"><h3>المناسبات الجاية</h3><button class="link" data-go="more" data-anchor="occasions">الكل</button></div>
-      <div class="card" style="gap:0">${upcoming(3).map(o=>`<div class="occ"><div><b>${o.n}</b>${o.tip?`<div class="small">${o.tip}</div>`:''}</div><div class="when">${inDays(o.i)}<br>${o.h.d} ${HMONTHS[o.h.m-1]}</div></div>`).join('')||'<p class="small">التقويم الهجري مو متوفر بهالمتصفح.</p>'}</div>
+      <div class="card" style="gap:0">${upcoming(3).map(o=>`<div class="occ"><div><b>${o.n}</b>${o.tip?`<div class="small">${o.tip}</div>`:''}</div><div class="when">${inDays(o.i)}<br>${o.h.d} ${HMONTHS[o.h.m-1]}</div></div>`).join('')||'<p class="small">التقويم الهجري غير متوفر في هذا المتصفح.</p>'}</div>
     </section>
   </div>`;
 }
@@ -547,7 +547,7 @@ function viewQuran(){
   if(st.reader)return viewReader();
   const subs=[['index','الفهرس'],['wird','الورد والختمة'],['verses','آيات مختارة']];
   let body='';
-  if(Q===null)body='<p class="small">جاري تحميل المصحف…</p>';
+  if(Q===null)body='<p class="small">جارٍ تحميل المصحف…</p>';
   else if(Q===false)body='<p class="small">ما قدرت أحمّل المصحف. تأكد من الإنترنت وافتح التطبيق مرة ثانية.</p>';
   else if(st.qview=='index'){
     const last=S.get('lastPage',null);
@@ -563,7 +563,7 @@ function viewQuran(){
       <div class="row"><button class="btn primary" data-open-page="${wr.from}">${I.book}اقرأ الورد</button><button class="btn" data-wird-done="1" ${wdone?'disabled':''}>${wdone?'تم ورد اليوم ✓':'خلّصت الورد'}</button></div>
     </div>
     <div class="card"><h3>خطة الختمة</h3>
-      <div class="field"><label for="w-per">كم صفحة باليوم؟</label><select id="w-per">${[[5,'5 صفحات • ختمة في 4 شهور'],[10,'10 صفحات • ختمة في شهرين'],[20,'جزء كامل • ختمة في 30 يوم'],[40,'جزءين • ختمة في 15 يوم'],[60,'3 أجزاء • ختمة في 10 أيام']].map(([v,l])=>`<option value="${v}" ${w.per==v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="w-per">كم صفحة في اليوم؟</label><select id="w-per">${[[5,'5 صفحات • ختمة في 4 شهور'],[10,'10 صفحات • ختمة في شهرين'],[20,'جزء كامل • ختمة في 30 يومًا'],[40,'جزأين • ختمة في 15 يومًا'],[60,'3 أجزاء • ختمة في 10 أيام']].map(([v,l])=>`<option value="${v}" ${w.per==v?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="field"><label for="w-page">بداية الورد (رقم الصفحة)</label><input id="w-page" inputmode="numeric" value="${w.page}"></div>
     </div>`;
   } else {
@@ -649,7 +649,7 @@ function viewMore(){
     <article class="card" id="settings"><h3>المدينة وطريقة الحساب</h3>
       <div class="field"><label for="s-city">المدينة</label><select id="s-city">${Object.entries(CITIES).map(([k,v])=>`<option value="${k}" ${k==st.city?'selected':''}>${v.n}</option>`).join('')}</select></div>
       <div class="field"><label for="s-method">طريقة الحساب</label><select id="s-method"><option value="">تلقائي حسب المدينة</option>${Object.entries(METHODS).map(([k,v])=>`<option value="${k}" ${k==st.method?'selected':''}>${v.n}</option>`).join('')}</select></div>
-      <div class="field"><label>تعديل يدوي بالدقايق</label>
+      <div class="field"><label>تعديل يدوي بالدقائق</label>
         <div class="adj">${FARD.map(k=>`<div class="field"><label for="a-${k}">${PNAME(k)}</label><input id="a-${k}" data-adj="${k}" inputmode="numeric" value="${st.adj[k]||0}"></div>`).join('')}</div></div>
     </article>
     <article class="card" id="qibla"><h3>اتجاه القبلة من ${esc(c.n)}</h3>${compass(q)}
@@ -659,7 +659,7 @@ function viewMore(){
 
     <article class="card" id="occasions" style="gap:0"><h3 style="margin-bottom:8px">المناسبات والتاريخ الهجري</h3>
       ${upcoming(10).map(o=>`<div class="occ"><div><b>${o.n}</b>${o.tip?`<div class="small">${o.tip}</div>`:''}</div><div class="when">${inDays(o.i)}<br>${o.h.d} ${HMONTHS[o.h.m-1]}</div></div>`).join('')}
-      <div class="field" style="margin-top:12px"><label for="s-hadj">تعديل التاريخ الهجري حسب رؤية الهلال</label><select id="s-hadj">${[[-1,'ناقص يوم'],[0,'بدون تعديل'],[1,'زايد يوم']].map(([v,l])=>`<option value="${v}" ${S.get('hadj',0)==v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field" style="margin-top:12px"><label for="s-hadj">تعديل التاريخ الهجري حسب رؤية الهلال</label><select id="s-hadj">${[[-1,'ناقص يوم'],[0,'بدون تعديل'],[1,'زائد يوم']].map(([v,l])=>`<option value="${v}" ${S.get('hadj',0)==v?'selected':''}>${l}</option>`).join('')}</select></div>
     </article>
 
     <article class="card" id="zakat"><h3>حاسبة الزكاة</h3>
@@ -689,10 +689,10 @@ function viewMore(){
 
   </div></div>`}
 const OB=[
- {art:'ICON',t:'أهلاً فيك',p:'برنامجك للصلاة والقرآن والأذكار. كل شي بخط كبير وواضح، ومجاني.'},
+ {art:'ICON',t:'أهلاً وسهلاً',p:'برنامجك للصلاة والقرآن والأذكار. كل شيء بخط كبير وواضح، ومجاني.'},
  {art:'🕌',t:'الصلاة القادمة',p:'صفحة <b>اليوم</b> فيها كم باقي على الأذان ومواقيت اليوم. اضغط الدائرة جنب الصلاة لما تصليها.'},
  {art:'📖',t:'القرآن والأذكار',p:'المصحف كامل مع ورد يومي. وفي <b>أذكار</b> تلقى الأذكار والأدعية والمعوذات والأحاديث، كل قسم بروحه.'},
- {art:'🔔',t:'تنبيه الأذان',p:'ضيف مواقيت الأذان للتقويم بضغطة وحدة، ويوصلك التنبيه حتى لو البرنامج مسكّر.',btn:IS_ANDROID?null:['🔔 أضف تنبيهات الأذان','adhanics']},
+ {art:'🔔',t:'تنبيه الأذان',p:'أضف مواقيت الأذان للتقويم بضغطة وحدة، ويوصلك التنبيه حتى لو البرنامج مسكّر.',btn:IS_ANDROID?null:['🔔 أضف تنبيهات الأذان','adhanics']},
  {art:'🔒',t:'شاشة القفل',p:IS_ANDROID?'سوّ خلفية فيها آية أو ذكر من <b>المزيد ← خلفية القفل</b>، وحمّلها وحطها خلفية. الخطوات في <b>التعليمات</b>.':'آيات وأذكار على شاشة القفل، وخلفية تختارها من البرنامج. الخطوات كلها في صفحة <b>التعليمات</b>.'}
 ];
 function viewOnboard(){const i=st.ob||0,o=OB[i],last=i==OB.length-1;const icon=document.querySelector('link[rel=apple-touch-icon]')?.href;
@@ -717,7 +717,7 @@ function helpAndroid(){
       <p class="small">في متصفح سامسونج: اضغط <b>☰</b> تحت ← <b>إضافة صفحة إلى</b> ← <b>الشاشة الرئيسية</b>.</p></article>
 
     <article class="card" id="a-adhan"><h3>٢. تنبيه الأذان</h3>
-      <p class="small">اختر وحدة من الطريقتين:</p>
+      <p class="small">اختر إحدى الطريقتين:</p>
       <h3>تقويم سامسونج</h3>
       <ol class="steps">
         <li><span class="n">1</span><div>اضغط الزر وحمّل الملف<br><a class="btn primary" href="https://fahadtime.github.io/fahadtime/app/kuwait-prayer-times.ics" download>🔔 حمّل مواقيت الأذان</a></div></li>
@@ -770,7 +770,7 @@ function helpIOS(){
 
     <article class="card" id="h-prayer"><h3>٣. ويدجت الصلاة القادمة وكم باقي</h3>
       <ol class="steps">
-        <li><span class="n">1</span><div>ضيف أداة Scriptable ثانية على شاشة القفل (نفس خطوة ٣ فوق)</div></li>
+        <li><span class="n">1</span><div>أضف أداة Scriptable ثانية على شاشة القفل (نفس خطوة ٣ فوق)</div></li>
         <li><span class="n">2</span><div>اضغط عليها، واختر سكربت <b>فهد القناعي</b></div></li>
         <li><span class="n">3</span><div>في خانة <b>Parameter</b> اكتب: <b>صلاة</b></div></li>
       </ol></article>
@@ -795,7 +795,7 @@ function helpIOS(){
       </ol>
       <p class="small">بيوصلك تنبيه وقت كل أذان حتى لو البرنامج مسكّر.</p>
       <h3>تشغيل وإطفاء</h3>
-      <p class="small">• صوت الأذان داخل البرنامج: زر <b>🔔 الأذان شغّال</b> في صفحة اليوم، ضغطة تطفيه وضغطة تشغّله.<br>• تنبيهات التقويم: افتح تطبيق <b>التقويم</b> ← <b>التقاويم</b> تحت، وشيل الصح عن <b>مواقيت الصلاة • الكويت</b> عشان توقف، وحطه عشان ترجع.</p></article>
+      <p class="small">• صوت الأذان داخل البرنامج: زر <b>🔔 الأذان شغّال</b> في صفحة اليوم، ضغطة تطفيه وضغطة تشغّله.<br>• تنبيهات التقويم: افتح تطبيق <b>التقويم</b> ← <b>التقاويم</b> تحت، وأزل علامة الصح عن <b>مواقيت الصلاة • الكويت</b> عشان توقف، وحطه عشان ترجع.</p></article>
 
     <article class="card" id="h-qibla"><h3>٦. القبلة</h3>
       <p>من <b>المزيد ← القبلة</b> اضغط <b>افتح البوصلة الحيّة</b>. اسمح بالموقع والحركة، وحط التلفون مسطّح ولفه لين تطلع الكعبة.</p>
@@ -893,7 +893,7 @@ document.addEventListener('click',e=>{
     const url='shortcuts://run-shortcut?name='+encodeURIComponent('خلفية');
     const payload='FAHADWALL:'+JSON.stringify(o);try{navigator.clipboard.writeText(payload).catch(()=>{})}catch(_){}
     const full=url+'&input=text&text='+encodeURIComponent(payload);let w=null;try{w=window.open(full,'_blank')}catch(_){}if(!w){try{window.top.location.href=full}catch(_){location.href=full}}
-    toast('جاري تغيير الخلفية…');return}
+    toast('جارٍ تغيير الخلفية…');return}
   if(d.copywidget)return copy(document.getElementById('widget-src').textContent.trim());
   if(d.tally!=null){const k='adh:'+dkey(),p=S.get(k,{}),a=ADHKAR[+d.tally];p[d.tally]=(p[d.tally]||0)>=a.n?0:(p[d.tally]||0)+1;S.set(k,p);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}return render()}
   if(d.tas!=null){st.sebha.i=+d.tas;st.sebha.c=0;S.set('sebha',st.sebha);return render()}
