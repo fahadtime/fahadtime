@@ -88,6 +88,12 @@ const now = new Date();
 const today = timesFor(0);
 let nextKey = FARD.find(k => today[k] > now), nextAt;
 if (nextKey) nextAt = today[nextKey]; else { nextKey = "fajr"; nextAt = timesFor(1).fajr; }
+// الإقامة (بالدقايق بعد الأذان، مثل أغلب مساجد الكويت): بعد الأذان نعد تنازلي للإقامة، وبعدها للأذان الجاي
+const IQAMA = { fajr: 25, dhuhr: 20, asr: 20, maghrib: 10, isha: 20 };
+let iqKey = null, iqAt = null;
+for (const k of FARD) { const a = today[k], q = new Date(a.getTime() + IQAMA[k] * 60e3); if (now >= a && now < q) { iqKey = k; iqAt = q; } }
+const tgtAt = iqAt || nextAt;
+const tgtLabel = iqKey ? `إقامة ${NAMES[iqKey]}` : NAMES[nextKey];
 const dayIndex = Math.floor((now.getTime() + CITY.tz * 3600e3) / 864e5);
 const hourIndex = Math.floor((now.getTime() + CITY.tz * 3600e3) / 3600e3);
 const item = ROTATION[hourIndex % ROTATION.length];
@@ -223,7 +229,7 @@ const fam = config.widgetFamily || "medium";
 const w = new ListWidget();
 const nextHour = new Date(Math.ceil(now.getTime() / 3600e3) * 3600e3 + 5e3);
 // نطلب تحديث على وقت الأذان بالضبط، عشان العداد ما يكمّل تصاعدي بعد الأذان
-w.refreshAfterDate = new Date(Math.min(nextAt.getTime() + 2e3, nextHour.getTime()));
+w.refreshAfterDate = new Date(Math.min(tgtAt.getTime() + 2e3, nextHour.getTime()));
 
 if (fam.startsWith("accessory")) {
   // شاشة القفل
@@ -231,25 +237,18 @@ if (fam.startsWith("accessory")) {
     const t = w.addText(`${NAMES[nextKey]} ${fmt(nextAt)}`);
   } else if (fam === "accessoryCircular") {
     w.addSpacer();
-    const n = w.addText(NAMES[nextKey]); n.font = Font.boldSystemFont(12); n.centerAlignText(); n.minimumScaleFactor = .6;
-    const d = w.addDate(nextAt); d.applyRelativeStyle(); d.font = Font.systemFont(11); d.centerAlignText(); d.minimumScaleFactor = .5;
+    const n = w.addText(iqKey ? "إقامة" : NAMES[nextKey]); n.font = Font.boldSystemFont(12); n.centerAlignText(); n.minimumScaleFactor = .6;
+    const d = w.addDate(tgtAt); d.applyTimerStyle(); d.font = Font.systemFont(11); d.centerAlignText(); d.minimumScaleFactor = .5;
     w.addSpacer();
   } else if (/صلا|صلاة|prayer/i.test(String(args.widgetParameter || ""))) {
     // المستطيل (Parameter فيه «صلاة»): الصلاة الجاية ووقتها وكم باقي
     const top = w.addStack(); top.layoutHorizontally(); top.centerAlignContent();
-    const n = top.addText(NAMES[nextKey]); n.font = new Font("Geeza Pro-Bold", 22);
+    const n = top.addText(tgtLabel); n.font = new Font("Geeza Pro-Bold", 22); n.minimumScaleFactor = .7;
     top.addSpacer(8);
-    const t = top.addText(fmt(nextAt)); t.font = Font.semiboldSystemFont(18);
+    const t = top.addText(fmt(tgtAt)); t.font = Font.semiboldSystemFont(18);
     const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-    // الآيفون يحدّث الويدجت متأخر شوي بعد الأذان، والعداد العادي يكمّل تصاعدي.
-    // عشان كذا نكتبها بالكلمات: «خلال ٣٥ دقيقة» قبل الأذان، و«قبل دقيقتين» بعده، فما تغلط أبد.
-    const STYLE = String(args.widgetParameter || "");
-    if (/ثواني|عداد|timer/i.test(STYLE)) {
-      const l = row.addText("باقي "); l.font = new Font("Geeza Pro", 16); l.textOpacity = .85;
-      const d = row.addDate(nextAt); d.applyTimerStyle(); d.font = Font.boldMonospacedSystemFont(20);
-    } else {
-      const d = row.addDate(nextAt); d.applyRelativeStyle(); d.font = new Font("Geeza Pro-Bold", 17); d.minimumScaleFactor = .7;
-    }
+    const l = row.addText("باقي "); l.font = new Font("Geeza Pro", 16); l.textOpacity = .85;
+    const d = row.addDate(tgtAt); d.applyTimerStyle(); d.font = Font.boldMonospacedSystemFont(20);
     w.setPadding(0, 4, 0, 4);
   } else {
     // المستطيل: آية أو ذكر يتغيّر كل ساعة
@@ -267,11 +266,11 @@ if (fam.startsWith("accessory")) {
   head.addSpacer();
   const city = head.addText(CITY.name); city.font = Font.systemFont(11); city.textColor = MUTED;
 
-  const nm = w.addText(NAMES[nextKey]); nm.font = Font.boldSystemFont(fam === "small" ? 24 : 26); nm.textColor = SAND;
+  const nm = w.addText(tgtLabel); nm.font = Font.boldSystemFont(fam === "small" ? 24 : 26); nm.textColor = SAND;
   const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-  const at = row.addText(fmt(nextAt)); at.font = Font.mediumSystemFont(13); at.textColor = BRASS;
+  const at = row.addText(fmt(tgtAt)); at.font = Font.mediumSystemFont(13); at.textColor = BRASS;
   row.addSpacer(8);
-  const cd = row.addDate(nextAt); cd.applyTimerStyle(); cd.font = Font.mediumMonospacedSystemFont(13); cd.textColor = TEAL;
+  const cd = row.addDate(tgtAt); cd.applyTimerStyle(); cd.font = Font.mediumMonospacedSystemFont(13); cd.textColor = TEAL;
 
   if (fam === "small") {
     w.addSpacer();
