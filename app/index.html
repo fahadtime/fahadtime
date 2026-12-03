@@ -814,7 +814,9 @@ function viewMore(){
       <a class="btn" ${IS_ANDROID?'hidden':''} href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ أول مرة؟ أضف اختصار الخلفية</a>
       <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية">${IS_ANDROID?`<button class="btn primary" data-dlwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">⬇️ حمّل الخلفية</button><p class="small">بعدها افتحها من المعرض ← ⋮ ← تعيين كخلفية.</p>`:''}<button class="btn ${IS_ANDROID?'':'primary'}" ${IS_ANDROID?'hidden':''} data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><p class="small" ${IS_ANDROID?'hidden':''}>يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
 
+    <p class="small" style="text-align:center;opacity:.7">الإصدار ${APP_VER}</p>
   </div></div>`}
+const APP_VER='3 ديسمبر 2026';
 const OB=[
  {art:'ICON',t:'أهلاً وسهلاً',p:'برنامجك للصلاة والقرآن والأذكار. كل شيء بخط كبير وواضح، ومجاني.'},
  {art:'🕌',t:'الصلاة القادمة',p:'صفحة <b>اليوم</b> فيها كم باقي على الأذان ومواقيت اليوم. اضغط الدائرة جنب الصلاة لما تصليها.'},
@@ -1136,7 +1138,9 @@ setInterval(tick,1000);
 function fromHash(){const h=(location.hash||'').slice(1);if(TABS.some(t=>t[0]==h)||h=='help')st.tab=h;if(h=='install'||h=='lock'||h=='autowall')st.tab='help'}
 window.addEventListener('hashchange',()=>{fromHash();render();window.scrollTo(0,0)});
 fromHash();applyLook();render();loadQuran();
-if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const up=()=>reg.update().catch(()=>{});up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')up()})}).catch(()=>{})}
 </script>
 
 </body>
