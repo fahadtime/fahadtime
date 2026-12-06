@@ -802,7 +802,7 @@ function viewMore(){
 
     <article class="card" id="wall"><h3>خلفية شاشة القفل</h3><p class="small">${IS_ANDROID?'اختر الآية أو الذكر واللون، وحمّل الصورة وحطها خلفية.':'اختر الآية أو الذكر واللون، واضغط الزر تحت وتتغير خلفية شاشة القفل على طول.'}</p>
       <div class="grid2">
-        <div class="field"><label for="w-verse">النص</label><select id="w-verse"><optgroup label="آيات">${VERSES.map((v,i)=>`<option value="${i}" ${i==st.wallV?'selected':''}>${esc(v.r)}</option>`).join('')}</optgroup><optgroup label="أذكار وأدعية">${ADHKAR.map((a,i)=>a.t&&a.t.length<=150&&a.c!='hadith'?`<option value="${VERSES.length+i}" ${VERSES.length+i==st.wallV?'selected':''}>${esc(a.t.replace(/[ً-ْ]/g,'').split(' ').slice(0,4).join(' '))}…</option>`:'').join('')}</optgroup></select></div>
+        <div class="field"><label for="w-verse">النص</label><select id="w-verse"><optgroup label="آيات">${VERSES.map((v,i)=>`<option value="${i}" ${i==st.wallV?'selected':''}>${esc(v.r)}</option>`).join('')}</optgroup><optgroup label="أذكار وأدعية">${ADHKAR.map((a,i)=>a.t&&a.t.replace(/[ً-ْٰ]/g,'').length<=95&&a.c!='hadith'?`<option value="${VERSES.length+i}" ${VERSES.length+i==st.wallV?'selected':''}>${esc(a.t.replace(/[ً-ْ]/g,'').split(' ').slice(0,4).join(' '))}…</option>`:'').join('')}</optgroup></select></div>
         <div class="field"><label for="w-style">الطابع</label><select id="w-style">${WALL_PALETTES.map(p=>`<option value="${p[0]}" ${p[0]==st.wallS?'selected':''}>${p[1]}</option>`).join('')}</select></div>
         <div class="field"><label for="w-decor">الرسمة</label><select id="w-decor">${WALL_DECORS.map((d,i)=>`<option value="${i}" ${i==(st.wallD??1)?'selected':''}>${d[1]}</option>`).join('')}</select></div>
         <div class="field"><label for="w-size">حجم الخط</label><select id="w-size"><option value="1">متوسط</option><option value="1.3" selected>كبير</option><option value="1.6">كبير جداً</option></select></div>
@@ -816,7 +816,7 @@ function viewMore(){
 
     <p class="small" style="text-align:center;opacity:.7">الإصدار ${APP_VER}</p>
   </div></div>`}
-const APP_VER='3 ديسمبر 2026';
+const APP_VER='6 ديسمبر 2026';
 const OB=[
  {art:'ICON',t:'أهلاً وسهلاً',p:'برنامجك للصلاة والقرآن والأذكار. كل شيء بخط كبير وواضح، ومجاني.'},
  {art:'🕌',t:'الصلاة القادمة',p:'صفحة <b>اليوم</b> فيها كم باقي على الأذان ومواقيت اليوم. اضغط الدائرة جنب الصلاة لما تصليها.'},
@@ -1036,9 +1036,11 @@ async function drawWall(){
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,s[0]);g.addColorStop(1,s[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
   for(const o of wallDecor(dc,W,H,s,wallSeed(vi,dc))){x.globalAlpha=o[0]=='c'?o[5]:o[3];x.beginPath();if(o[0]=='c'){x.fillStyle=o[4];x.arc(o[1],o[2],o[3],0,Math.PI*2);x.fill()}else{for(const g of o[1]){if(g[0]=='M')x.moveTo(g[1],g[2]);else if(g[0]=='L')x.lineTo(g[1],g[2]);else if(g[0]=='Q')x.quadraticCurveTo(g[1],g[2],g[3],g[4]);else x.closePath()}if(o[4]=='s'){x.strokeStyle=o[2];x.lineWidth=o[5];x.stroke()}else{x.fillStyle=o[2];x.fill()}}}
   x.globalAlpha=1;x.direction='rtl';x.textAlign='center';x.fillStyle=s[2];
-  const fs=Math.round((v.t.length>90?66:v.t.length>60?78:v.t.length>32?92:110)*mult);x.font=`${fs}px ${isQ?'"Amiri Quran"':'"Amiri"'}, serif`;
-  const words=(isQ?'﴿'+v.t+'﴾':v.t).split(' '),lines=[];let line='';for(const w of words){const tt=line?line+' '+w:w;if(x.measureText(tt).width>W-200&&line){lines.push(line);line=w}else line=tt}lines.push(line);
-  const lh=fs*2.05,blockH=(lines.length-1)*lh+lh*.95,cy=H*({top:.42,mid:.57,bot:.74}[pos]);let y0=cy-blockH/2;y0=Math.max(H*.33,Math.min(y0,H*.9-blockH));
+  const CW=W*.64;let fs=Math.round((v.t.length>90?66:v.t.length>60?78:v.t.length>32?92:110)*mult);
+  const words=(isQ?'﴿'+v.t+'﴾':v.t).split(' ');let lines;
+  for(;;){x.font=`${fs}px ${isQ?'"Amiri Quran"':'"Amiri"'}, serif`;lines=[];let line='';for(const w of words){const tt=line?line+' '+w:w;if(x.measureText(tt).width>CW&&line){lines.push(line);line=w}else line=tt}lines.push(line);
+    if((lines.length<=4&&lines.every(l=>x.measureText(l).width<=CW))||fs<=44)break;fs-=4}
+  const lh=fs*2.05,blockH=(lines.length-1)*lh+lh*.95,cy=H*({top:.47,mid:.56,bot:.68}[pos]);let y0=cy-blockH/2;y0=Math.max(H*.42,Math.min(y0,H*.84-blockH));
   lines.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));
   x.fillStyle=s[3];x.font=`500 ${Math.round(44*mult)}px "IBM Plex Sans Arabic", sans-serif`;x.fillText(v.r,W/2,y0+(lines.length-1)*lh+lh*.95);
   img.src=c.toDataURL('image/jpeg',.92);
