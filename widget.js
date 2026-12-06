@@ -175,6 +175,18 @@ const ADHKAR = [
   ["أَحَبُّ الْكَلَامِ إِلَى اللَّهِ أَرْبَعٌ: سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ", "حديث • مسلم"],
   ["الْبِرُّ حُسْنُ الْخُلُقِ", "حديث • مسلم"]
 ];
+// أدعية للمريض: تطلع على شاشة القفل والخلفية لمدة شهر (من ٦ ديسمبر ٢٠٢٦ إلى نهاية ٦ يناير ٢٠٢٧)، وبعدها يرجع الطبيعي بروحه
+const SICK_UNTIL = Date.UTC(2027, 0, 6, 21, 0); // نهاية ٦ يناير بتوقيت الكويت
+const SICK = [
+  ["اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا", "دعاء للمريض • البخاري ومسلم", false],
+  ["أَسْأَلُ اللَّهَ الْعَظِيمَ، رَبَّ الْعَرْشِ الْعَظِيمِ، أَنْ يَشْفِيَكَ", "دعاء للمريض • أبو داود والترمذي", false],
+  ["لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللَّهُ", "دعاء للمريض • البخاري", false],
+  ["بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، اللَّهُ يَشْفِيكَ", "دعاء للمريض • مسلم", false],
+  ["بِسْمِ اللَّهِ، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", "دعاء للمريض • مسلم", false],
+  ["وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ", "الشعراء ٨٠", true],
+  ["أَنِّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ", "الأنبياء ٨٣", true],
+  ["وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ", "الإسراء ٨٢", true]
+];
 // يتناوب: آية، ذكر، آية، ذكر... ويتغيّر كل ساعة
 const ROTATION = [];
 for (let i = 0; i < Math.max(VERSES.length, ADHKAR.length); i++) {
@@ -219,7 +231,9 @@ const tgtAt = iqAt || nextAt;
 const tgtLabel = iqKey ? `إقامة ${NAMES[iqKey]}` : NAMES[nextKey];
 const dayIndex = Math.floor((now.getTime() + CITY.tz * 3600e3) / 864e5);
 const hourIndex = Math.floor((now.getTime() + CITY.tz * 3600e3) / 3600e3);
-const item = ROTATION[hourIndex % ROTATION.length];
+const SICK_ON = Date.now() < SICK_UNTIL;
+const POOL = SICK_ON ? SICK : ROTATION;
+const item = POOL[hourIndex % POOL.length];
 const verse = item;
 
 // ---------- ألوان ----------
@@ -341,15 +355,15 @@ function makeWallpaper() {
   // كل مرة تنضغط الخلفية تطلع آية/ذكر/دعاء جديد (مو نفس اللي قبل)، ولون مختلف
   let last = -1, lastSt = -1, lastD = -1;
   try { if (Keychain.contains("fahad_wall_last")) { const v = Keychain.get("fahad_wall_last").split(","); last = +v[0]; lastSt = +v[1]; lastD = v.length > 2 ? +v[2] : -1; } } catch (e) {}
-  let pick = Math.floor(Math.random() * ROTATION.length);
-  if (ROTATION.length > 1) while (pick === last) pick = Math.floor(Math.random() * ROTATION.length);
+  let pick = Math.floor(Math.random() * POOL.length);
+  if (POOL.length > 1) while (pick === last) pick = Math.floor(Math.random() * POOL.length);
   let sPick = Math.floor(Math.random() * WALL_STYLES.length);
   if (WALL_STYLES.length > 1) while (sPick === lastSt) sPick = Math.floor(Math.random() * WALL_STYLES.length);
   let dPick = Math.floor(Math.random() * WALL_DECORS.length);
   while (dPick === lastD) dPick = Math.floor(Math.random() * WALL_DECORS.length);
   let seed = Math.floor(Math.random() * 1e9);
   try { Keychain.set("fahad_wall_last", pick + "," + sPick + "," + dPick); } catch (e) {}
-  let it = ROTATION[pick];
+  let it = POOL[pick];
   let st = WALL_STYLES[sPick];
   // إذا اخترت خلفية من داخل البرنامج، البرنامج ينسخها (FAHADWALL:...) ونرسمها هي بالضبط
   // والوضع: fixed = تظل ثابتة حتى مع الأتمتة، auto = تتغير كل مرة
