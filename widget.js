@@ -111,7 +111,6 @@ const ADHKAR = [
   ["يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ", "دعاء • الترمذي"],
   ["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى", "دعاء • مسلم"],
   ["إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", "حديث • البخاري ومسلم"],
-  ["كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "حديث • البخاري ومسلم"],
   ["مَنْ قَالَ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، فِي يَوْمٍ مِائَةَ مَرَّةٍ، حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ", "حديث • البخاري ومسلم"],
   ["مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا", "حديث • مسلم"],
   ["أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ", "حديث • البخاري ومسلم"],
@@ -135,7 +134,6 @@ const ADHKAR = [
   ["أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", "ذكر • مسلم"],
   ["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ", "ذكر • أبو داود وابن ماجه"],
   ["اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", "ذكر • الطبراني"],
-  ["بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ", "ذكر • البخاري ومسلم"],
   ["اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ", "ذكر • أبو داود"],
   ["الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", "ذكر • البخاري"],
   ["أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيَّ الْقَيُّومَ وَأَتُوبُ إِلَيْهِ", "ذكر • أبو داود والترمذي"],
@@ -318,6 +316,26 @@ function mix(a, b, t) {
   const A = p(a), B = p(b);
   return new Color("#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""));
 }
+// يحسب مقاس الخط والسطور بحيث كل سطر يدخل في العمود الآمن (يستخدمه الفحص بعد)
+function wallLayout(text, W, H) {
+  const k = W / 393, cw = W * 0.64, x0 = (W - cw) / 2;
+  const len = t => t.replace(/[\u064B-\u0652\u0670]/g, "").length;
+  const CHAR = 0.7; // عرض الحرف التقريبي بالنسبة لحجم الخط (محسوب بزيادة عشان الأمان)
+  let fs = 21 * k, rows = [];
+  for (;;) {
+    const maxChars = Math.max(6, Math.floor(cw / (fs * CHAR)));
+    rows = []; let cur = "";
+    for (const wd of text.split(/\s+/).filter(Boolean)) { const t = cur ? cur + " " + wd : wd; if (cur && len(t) > maxChars) { rows.push(cur); cur = wd; } else cur = t; }
+    if (cur) rows.push(cur);
+    const widest = Math.max(...rows.map(len)) * fs * CHAR;
+    if ((rows.length <= 4 && widest <= cw) || fs <= 13 * k) break;
+    fs -= k;
+  }
+  fs = Math.round(fs);
+  const lh = Math.round(fs * 1.85), blockH = rows.length * lh;
+  const top = Math.max(H * 0.40, Math.min(H * 0.52 - blockH / 2, H * 0.78 - blockH));
+  return { fs, rows, lh, top, blockH, x0, cw, k, widest: Math.max(...rows.map(len)) * fs * CHAR };
+}
 function makeWallpaper() {
   const slot = Math.floor((now.getTime() + CITY.tz * 3600e3) / 7200e3); // يتغيّر كل ساعتين
   // كل مرة تنضغط الخلفية تطلع آية/ذكر/دعاء جديد (مو نفس اللي قبل)، ولون مختلف
@@ -364,25 +382,17 @@ function makeWallpaper() {
     if (o[4] === "s") { ctx.setStrokeColor(new Color(o[2], o[3])); ctx.setLineWidth(o[5]); ctx.strokePath(); } else { ctx.setFillColor(new Color(o[2], o[3])); ctx.fillPath(); }
   }
   const text = it[2] ? `﴿${it[0]}﴾` : it[0];
-  const plain = text.replace(/[\u064B-\u0652\u0670]/g, "");
-  const fs = Math.round((plain.length > 55 ? 17 : plain.length > 32 ? 19 : 21) * k);
-  // نقسّم السطور بأنفسنا (كلمة كلمة) عشان ما يطلع سطر واحد طويل يطلع برا الشاشة
-  const maxChars = Math.max(8, Math.floor((W * 0.5) / (fs * 0.55)));
-  const words = text.split(/\s+/).filter(Boolean);
-  const rows = []; let cur = "";
-  const len = (t) => t.replace(/[\u064B-\u0652\u0670]/g, "").length;
-  for (const wd of words) { const t = cur ? cur + " " + wd : wd; if (cur && len(t) > maxChars) { rows.push(cur); cur = wd; } else cur = t; }
-  if (cur) rows.push(cur);
-  const lh = Math.round(fs * 1.9);
-  const blockH = rows.length * lh;
-  const top = Math.min(H * 0.8 - blockH, Math.max(H * 0.5, H * 0.6 - blockH / 2));
+  // التخطيط الآمن: النص داخل عمود 64% من العرض (18% هامش كل جهة)، يصغر الخط لين ما يطلع ولا سطر برا،
+  // وبعيد عن الساعة فوق. حتى لو الآيفون كبّر الصورة شوي، النص يظل داخل الشاشة.
+  const lay = wallLayout(text, W, H);
+  const { fs, rows, lh, top, blockH, x0, cw } = lay;
   ctx.setTextAlignedCenter();
-  ctx.setFont(new Font("GeezaPro-Bold", Math.round(13 * k))); ctx.setTextColor(new Color(st[3]));
-  ctx.drawTextInRect("✦", new Rect(0, top - 26 * k, W, 20 * k));
+  ctx.setFont(new Font("GeezaPro-Bold", Math.round(12 * k))); ctx.setTextColor(new Color(st[3]));
+  ctx.drawTextInRect("✦", new Rect(x0, top - 24 * k, cw, 18 * k));
   ctx.setFont(new Font("GeezaPro-Bold", fs)); ctx.setTextColor(new Color(st[2]));
-  rows.forEach((r, n) => ctx.drawTextInRect(r, new Rect(0, top + n * lh, W, lh)));
+  rows.forEach((r, n) => ctx.drawTextInRect(r, new Rect(x0, top + n * lh, cw, lh)));
   ctx.setFont(new Font("GeezaPro", Math.round(13 * k))); ctx.setTextColor(new Color(st[3]));
-  ctx.drawTextInRect(it[1], new Rect(0, top + blockH + 6 * k, W, 24 * k));
+  ctx.drawTextInRect(it[1], new Rect(x0, top + blockH + 6 * k, cw, 24 * k));
   return ctx.getImage();
 }
 function qiblaBearing(lat, lng) {
