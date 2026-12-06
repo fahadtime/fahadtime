@@ -1,5 +1,5 @@
 // فهد القناعي: يخلي البرنامج يشتغل بدون نت، ويجيب آخر تحديث أول ما يكون فيه نت
-const C = 'fahad-v10';
+const C = 'fahad-v11';
 const CORE = ['./', './index.html', './quran.json', './manifest.json', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
