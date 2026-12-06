@@ -232,7 +232,8 @@ const tgtLabel = iqKey ? `إقامة ${NAMES[iqKey]}` : NAMES[nextKey];
 const dayIndex = Math.floor((now.getTime() + CITY.tz * 3600e3) / 864e5);
 const hourIndex = Math.floor((now.getTime() + CITY.tz * 3600e3) / 3600e3);
 const SICK_ON = Date.now() < SICK_UNTIL;
-const POOL = SICK_ON ? SICK : ROTATION;
+// خلال الشهر: نخلط أدعية المريض مع الآيات والأذكار العادية، تطلع تقريباً مرة كل مرتين
+const POOL = SICK_ON ? ROTATION.flatMap((x, i) => [x, SICK[i % SICK.length]]) : ROTATION;
 const item = POOL[hourIndex % POOL.length];
 const verse = item;
 
@@ -356,7 +357,7 @@ function makeWallpaper() {
   let last = -1, lastSt = -1, lastD = -1;
   try { if (Keychain.contains("fahad_wall_last")) { const v = Keychain.get("fahad_wall_last").split(","); last = +v[0]; lastSt = +v[1]; lastD = v.length > 2 ? +v[2] : -1; } } catch (e) {}
   let pick = Math.floor(Math.random() * POOL.length);
-  if (POOL.length > 1) while (pick === last) pick = Math.floor(Math.random() * POOL.length);
+  if (POOL.length > 1) while (pick === last || (POOL[last] && POOL[pick][0] === POOL[last][0])) pick = Math.floor(Math.random() * POOL.length);
   let sPick = Math.floor(Math.random() * WALL_STYLES.length);
   if (WALL_STYLES.length > 1) while (sPick === lastSt) sPick = Math.floor(Math.random() * WALL_STYLES.length);
   let dPick = Math.floor(Math.random() * WALL_DECORS.length);
