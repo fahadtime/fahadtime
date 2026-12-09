@@ -501,7 +501,7 @@ const ADHKAR=[
  {c:'sick',t:'أَسْأَلُ اللَّهَ الْعَظِيمَ، رَبَّ الْعَرْشِ الْعَظِيمِ، أَنْ يَشْفِيَكَ',s:'سبع مرات • أبو داود والترمذي',n:7},
  {c:'sick',t:'لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللَّهُ',s:'عند زيارة المريض • البخاري',n:1},
  {c:'sick',t:'بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِسْمِ اللَّهِ أَرْقِيكَ',s:'رقية جبريل • مسلم',n:1},
- {c:'sick',t:'بِسْمِ اللَّهِ، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ',s:'يقولها المريض ويده على موضع الألم: بسم الله ٣، ثم ٧ مرات • مسلم',n:7},
+ {c:'sick',t:'بِسْمِ اللَّهِ، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ',s:'ضع يدك على موضع الألم • مسلم',n:7},
  {c:'sick',t:'وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ',s:'الشعراء • 80',n:1},
  {c:'sick',t:'أَنِّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ',s:'الأنبياء • 83',n:1},
  {c:'sick',t:'وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ',s:'الإسراء • 82',n:1}
@@ -819,12 +819,13 @@ function viewMore(){
       <button class="btn" data-wrand="1" style="width:100%;justify-content:center;min-height:50px">🎲 خلفية عشوائية جديدة</button>
       <div class="field" ${IS_ANDROID?'hidden':''}><label>طريقة الخلفية</label><div class="seg" style="grid-template-columns:1fr 1fr;margin:0">${[['fixed','ثابتة'],['auto','تتغيّر كل ساعتين']].map(([k,n])=>`<button data-wmode="${k}" aria-pressed="${S.get('wmode','auto')==k}">${n}</button>`).join('')}</div>
         <p class="small">${S.get('wmode','auto')=='fixed'?'تظل الخلفية اللي تختارها ثابتة، حتى لو الأتمتة اشتغلت.':'تبدأ باللي تختاره، وبعدين تتغيّر بروحها مع كل أتمتة.'} اضغط الزر تحت عشان يتطبّق.</p></div>
-      <a class="btn" ${IS_ANDROID?'hidden':''} href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ أول مرة؟ أضف اختصار الخلفية</a>
+      <a class="btn primary" ${IS_ANDROID?'hidden':''} href="https://www.icloud.com/shortcuts/d45b711ba39846088ad5e36f428bd3b9" target="_blank" rel="noopener" style="justify-content:center">🔄 أضف «خلفية تلقائية» بضغطة (الأسهل)</a>
+      <a class="btn" ${IS_ANDROID?'hidden':''} href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ للاختيار من البرنامج: أضف اختصار «خلفية»</a>
       <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية">${IS_ANDROID?`<button class="btn primary" data-dlwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">⬇️ حمّل الخلفية</button><p class="small">بعدها افتحها من المعرض ← ⋮ ← تعيين كخلفية.</p>`:''}<button class="btn ${IS_ANDROID?'':'primary'}" ${IS_ANDROID?'hidden':''} data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><div id="w-fail" class="helpcard" hidden style="border:2px solid var(--accent);padding:14px;border-radius:14px"><b>ما انفتح اختصار «خلفية» على هالتلفون</b><p class="small" style="margin:6px 0">لازم يكون مركّب عليه، واسمه بالضبط «خلفية»، وسكربت «فهد القناعي» مركّب في Scriptable.</p><a class="btn primary" href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ ركّب اختصار الخلفية</a> <button class="btn" data-go="help" data-anchor="h-widget">خطوات Scriptable</button></div><p class="small" ${IS_ANDROID?'hidden':''}>يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
 
     <p class="small" style="text-align:center;opacity:.7">الإصدار ${APP_VER}</p>
   </div></div>`}
-const APP_VER='9 ديسمبر 2026';
+const APP_VER='9 ديسمبر 2026 • 2';
 const OB=[
  {art:'ICON',t:'أهلاً وسهلاً',p:'برنامجك للصلاة والقرآن والأذكار. كل شيء بخط كبير وواضح، ومجاني.'},
  {art:'🕌',t:'الصلاة القادمة',p:'صفحة <b>اليوم</b> فيها كم باقي على الأذان ومواقيت اليوم. اضغط الدائرة جنب الصلاة لما تصليها.'},
@@ -912,18 +913,16 @@ function helpIOS(){
         <li><span class="n">3</span><div>في خانة <b>Parameter</b> اكتب: <b>صلاة</b></div></li>
       </ol></article>
 
-    <article class="card" id="h-wall"><h3>٤. خلفية شاشة القفل من داخل البرنامج</h3>
+    <article class="card" id="h-wall"><h3>٤. خلفية شاشة القفل تتغيّر بروحها</h3>
+      <p class="small">أسهل طريقة: ما تحتاج Scriptable. كل مرة يشتغل الاختصار تطلع خلفية جديدة فيها آية أو ذكر أو دعاء، والكلام تحت الساعة.</p>
       <ol class="steps">
-        <li><span class="n">1</span><div>سوّ خطوة <b>٢</b> فوق (سكربت <b>فهد القناعي</b> في Scriptable)</div></li>
-        <li><span class="n">2</span><div>اضغط الزر وبعدين <b>إضافة اختصار</b><br><a class="btn primary" href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener">➕ أضف اختصار الخلفية</a></div></li>
-        <li><span class="n">3</span><div>خلاص. من <b>المزيد ← خلفية القفل</b> اختر الآية أو الذكر، وثابتة أو متغيرة، واضغط <b>عيّنها خلفية</b></div></li>
+        <li><span class="n">1</span><div>اضغط الزر وبعدين <b>إضافة اختصار</b><br><a class="btn primary" href="https://www.icloud.com/shortcuts/d45b711ba39846088ad5e36f428bd3b9" target="_blank" rel="noopener">➕ أضف «خلفية تلقائية»</a></div></li>
+        <li><span class="n">2</span><div>افتح <b>الاختصارات</b> واضغط على <b>خلفية تلقائية</b> مرة وحدة عشان تجرّبه. إذا سألك سماح، اختر <b>السماح دائمًا</b></div></li>
+        <li><span class="n">3</span><div>عشان تتغيّر بروحها: <b>الأتمتة</b> ← <b>+</b> ← <b>التطبيق</b> ← اختر <b>واتساب</b> ← <b>مغلق</b> ← <b>تشغيل فورًا</b> ← اختر <b>خلفية تلقائية</b></div></li>
       </ol>
-      <h3>اختياري: تتغيّر بروحها كل ساعتين</h3>
-      <ol class="steps">
-        <li><span class="n">4</span><div>في الاختصارات اضغط <b>الأتمتة</b> ← <b>+</b> ← <b>وقت من اليوم</b>، حط <b>5:00 ص</b> <b>يوميًا</b> و<b>تشغيل فورًا</b></div></li>
-        <li><span class="n">5</span><div>اختر اختصار <b>خلفية</b>، وكرّر للأوقات: 7، 9، 11 ص، و1، 3، 5، 7، 9، 11 م</div></li>
-      </ol>
-      <p class="small">لازم خلفيتك الحالية تكون صورة، مو من خلفيات أبل الجاهزة. وفي <b>الإعدادات ← Scriptable ← اللصق من التطبيقات الأخرى</b> اختر <b>سماح</b>، عشان الأتمتة ما توقف تنتظرك. والأتمتة ما تنتقل من تلفون لتلفون، لازم تسويها على كل آيفون.</p></article>
+      <p class="small">كل ما تسكّر واتساب تتغيّر الخلفية. لازم خلفيتك الحالية تكون صورة، مو من خلفيات أبل الجاهزة. وإذا طلع الكلام عند الساعة: اضغط مطوّل على شاشة القفل ← تخصيص ← الثلاث نقاط ← طفّ <b>تأثير العمق</b>.</p>
+      <h3>اختياري: تختار الخلفية بنفسك من البرنامج</h3>
+      <p class="small">يحتاج سكربت <b>فهد القناعي</b> (خطوة ٢) واختصار «خلفية»: <a href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener">أضفه من هنا</a>. بعدها من <b>المزيد ← خلفية القفل</b> اختر واضغط <b>عيّنها خلفية</b>.</p></article>
 
     <article class="card" id="h-adhan"><h3>٥. تنبيه الأذان</h3>
       <ol class="steps">
