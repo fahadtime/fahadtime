@@ -820,11 +820,11 @@ function viewMore(){
       <div class="field" ${IS_ANDROID?'hidden':''}><label>طريقة الخلفية</label><div class="seg" style="grid-template-columns:1fr 1fr;margin:0">${[['fixed','ثابتة'],['auto','تتغيّر كل ساعتين']].map(([k,n])=>`<button data-wmode="${k}" aria-pressed="${S.get('wmode','auto')==k}">${n}</button>`).join('')}</div>
         <p class="small">${S.get('wmode','auto')=='fixed'?'تظل الخلفية اللي تختارها ثابتة، حتى لو الأتمتة اشتغلت.':'تبدأ باللي تختاره، وبعدين تتغيّر بروحها مع كل أتمتة.'} اضغط الزر تحت عشان يتطبّق.</p></div>
       <a class="btn" ${IS_ANDROID?'hidden':''} href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ أول مرة؟ أضف اختصار الخلفية</a>
-      <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية">${IS_ANDROID?`<button class="btn primary" data-dlwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">⬇️ حمّل الخلفية</button><p class="small">بعدها افتحها من المعرض ← ⋮ ← تعيين كخلفية.</p>`:''}<button class="btn ${IS_ANDROID?'':'primary'}" ${IS_ANDROID?'hidden':''} data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><p class="small" ${IS_ANDROID?'hidden':''}>يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
+      <div class="wall-preview"><img id="w-img" alt="معاينة الخلفية">${IS_ANDROID?`<button class="btn primary" data-dlwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">⬇️ حمّل الخلفية</button><p class="small">بعدها افتحها من المعرض ← ⋮ ← تعيين كخلفية.</p>`:''}<button class="btn ${IS_ANDROID?'':'primary'}" ${IS_ANDROID?'hidden':''} data-setwall="1" style="width:100%;justify-content:center;min-height:54px;font-size:1.1rem">🔒 عيّنها خلفية لشاشة القفل</button><div id="w-fail" class="helpcard" hidden style="border:2px solid var(--accent);padding:14px;border-radius:14px"><b>ما انفتح اختصار «خلفية» على هالتلفون</b><p class="small" style="margin:6px 0">لازم يكون مركّب عليه، واسمه بالضبط «خلفية»، وسكربت «فهد القناعي» مركّب في Scriptable.</p><a class="btn primary" href="https://www.icloud.com/shortcuts/aa0c5f3b8f804cb991180db594e64631" target="_blank" rel="noopener" style="justify-content:center">➕ ركّب اختصار الخلفية</a> <button class="btn" data-go="help" data-anchor="h-widget">خطوات Scriptable</button></div><p class="small" ${IS_ANDROID?'hidden':''}>يفتح اختصار «خلفية» ويركّبها بروحه. وتقدر بعد تضغط مطوّل على الصورة وتحفظها.</p></div></article>
 
     <p class="small" style="text-align:center;opacity:.7">الإصدار ${APP_VER}</p>
   </div></div>`}
-const APP_VER='7 ديسمبر 2026';
+const APP_VER='9 ديسمبر 2026';
 const OB=[
  {art:'ICON',t:'أهلاً وسهلاً',p:'برنامجك للصلاة والقرآن والأذكار. كل شيء بخط كبير وواضح، ومجاني.'},
  {art:'🕌',t:'الصلاة القادمة',p:'صفحة <b>اليوم</b> فيها كم باقي على الأذان ومواقيت اليوم. اضغط الدائرة جنب الصلاة لما تصليها.'},
@@ -1115,6 +1115,7 @@ document.addEventListener('click',e=>{
     const url='shortcuts://run-shortcut?name='+encodeURIComponent('خلفية');
     const payload='FAHADWALL:'+JSON.stringify(o);try{navigator.clipboard.writeText(payload).catch(()=>{})}catch(_){}
     const full=url+'&input=text&text='+encodeURIComponent(payload);let w=null;try{w=window.open(full,'_blank')}catch(_){}if(!w){try{window.top.location.href=full}catch(_){location.href=full}}
+    let left=false;const onHide=()=>{if(document.visibilityState=='hidden')left=true};document.addEventListener('visibilitychange',onHide);setTimeout(()=>{document.removeEventListener('visibilitychange',onHide);const f=document.getElementById('w-fail');if(f)f.hidden=left},3000);
     toast('جارٍ تغيير الخلفية…');return}
   if(d.copywidget)return copy(document.getElementById('widget-src').textContent.trim());
   if(d.tally!=null){const k='adh:'+dkey(),p=S.get(k,{}),a=ADHKAR[+d.tally];p[d.tally]=(p[d.tally]||0)>=a.n?0:(p[d.tally]||0)+1;S.set(k,p);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}return render()}
