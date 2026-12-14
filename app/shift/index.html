@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>دوامي</title>
-<meta name="claude:search" content="تطبيق شخصي لمتابعة شفتات الدوام بنظام ٢٤ ساعة دوام و٤٨ ساعة راحة. يعرض حالتك الآن والعد التنازلي للشفت الجاي، وقائمة الشفتات القادمة، وتقويم شهري ملوّن بالأحمر لأيام الدوام، وزر لإضافة التنبيهات إلى تقويم الآيفون. تصميم داكن سينمائي.">
+<meta name="claude:search" content="تطبيق شخصي لمتابعة شفتات الدوام بنظام ٢٤ ساعة دوام و٤٨ ساعة راحة. يعرض حالتك الآن والعد التنازلي، والشفتات القادمة، وتقويم شهري تقدر تبدّل فيه الأيام وتسجل الإجازات والساعات الإضافية، وعدّاد ساعات الشهر، وإعدادات كاملة للتنبيهات تنضاف لتقويم الآيفون أو كمنبه حقيقي، مع إيقافها وقت الإجازة. تصميم داكن سينمائي.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دوامي">
@@ -16,22 +16,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0b0e;--card:#15151a;--line:#24242b;--ink:#f4f1ec;--mute:#9a96a0;--red:#e3242b;--red2:#ff4a4f;--glow:rgba(227,36,43,.35);--off:#2a2a31}
+:root{color-scheme:dark;--bg:#0b0b0e;--card:#15151a;--line:#24242b;--ink:#f4f1ec;--mute:#9a96a0;--red:#e3242b;--red2:#ff4a4f;--glow:rgba(227,36,43,.35);--off:#2a2a31;--vac:#2f9e6a;--gold:#ffd24a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:17px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
 main{max-width:560px;margin:0 auto;padding:0 18px}
 header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 6px}
-header h1{font-size:26px;font-weight:700;margin:0;letter-spacing:0}
+header h1{font-size:26px;font-weight:700;margin:0}
 header span{color:var(--mute);font-size:15px}
 .hero{position:relative;margin:10px 0 18px;padding:28px 22px 24px;border-radius:28px;overflow:hidden;background:radial-gradient(120% 90% at 85% 0%,#3a0c10 0%,#17090b 45%,#0f0f13 100%);border:1px solid #2b1316}
 .hero.off{background:radial-gradient(120% 90% at 85% 0%,#1d2230 0%,#121419 50%,#0f0f13 100%);border-color:#1f2430}
+.hero.vac{background:radial-gradient(120% 90% at 85% 0%,#0f3324 0%,#0f1a15 50%,#0f0f13 100%);border-color:#173a2a}
 .hero::after{content:"";position:absolute;inset:auto -30% -60% auto;width:300px;height:300px;border-radius:50%;background:var(--glow);filter:blur(80px);opacity:.7;pointer-events:none}
 .hero.off::after{background:rgba(90,120,200,.18)}
+.hero.vac::after{background:rgba(47,158,106,.25)}
 .state{display:inline-flex;align-items:center;gap:9px;font-size:16px;font-weight:600;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.06)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 0 var(--glow);animation:pulse 1.8s infinite}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red2);animation:pulse 1.8s infinite}
 .off .dot{background:#7b8db8;animation:none}
-@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(227,36,43,0)}100%{box-shadow:0 0 0 0 rgba(227,36,43,0)}}
+.vac .dot{background:var(--vac)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}70%{box-shadow:0 0 0 12px rgba(227,36,43,0)}100%{box-shadow:0 0 0 0 rgba(227,36,43,0)}}
 .label{color:var(--mute);font-size:16px;margin:22px 0 2px}
 .count{font-size:52px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
 .count small{font-size:20px;font-weight:400;color:var(--mute);margin:0 4px 0 10px}
@@ -39,8 +42,14 @@ header span{color:var(--mute);font-size:15px}
 .bar{height:8px;background:rgba(255,255,255,.08);border-radius:9px;margin-top:22px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--red2));border-radius:9px;margin-inline-start:auto}
 .off .bar i{background:linear-gradient(90deg,#5d6f99,#9fb3e0)}
+.vac .bar i{background:var(--vac)}
 .cyc{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:8px}
-h2{font-size:20px;margin:26px 2px 12px;font-weight:600}
+h2{font-size:20px;margin:28px 2px 12px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:14px}
+.stat.hot b{color:var(--red2)}
 .next{display:grid;gap:10px}
 .row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 16px}
 .row b{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--red);font-size:22px;flex:none;line-height:1}
@@ -49,31 +58,62 @@ h2{font-size:20px;margin:26px 2px 12px;font-weight:600}
 .row strong{display:block;font-size:17px}
 .row span{color:var(--mute);font-size:14px}
 .row .in{color:var(--ink);font-size:14px;background:rgba(255,255,255,.06);padding:4px 10px;border-radius:99px;white-space:nowrap}
-.cal{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px}
+.mt{margin-top:12px}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .calh strong{font-size:19px}
-button,.btn{font:inherit;color:var(--ink);background:#202027;border:1px solid var(--line);border-radius:14px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+button,.btn,select{font:inherit;font-size:16px;color:var(--ink);background:#202027;border:1px solid var(--line);border-radius:14px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+select{appearance:none;padding:0 12px}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
 .grid .wd{color:var(--mute);font-size:13px;padding:4px 0}
 .d{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:16px;background:transparent;border:0;padding:0;min-height:0;min-width:0;position:relative}
 .d.w{background:var(--red);font-weight:600}
+.d.v{background:var(--vac)}
 .d.t{outline:2px solid var(--ink);outline-offset:-2px}
-.d.x::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:#ffd24a}
+.d.x::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.d sup{position:absolute;top:2px;inset-inline-start:4px;font-size:10px;color:var(--gold);font-weight:600}
 .d.e{visibility:hidden}
-.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:12px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:6px}
-.cta{display:flex;width:100%;min-height:58px;font-size:18px;font-weight:600;background:linear-gradient(180deg,var(--red2),var(--red));border:0;border-radius:18px;margin-top:6px;box-shadow:0 10px 30px -10px var(--glow)}
-.set{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 16px}
-.set label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.set label:last-child{border:0}
+.cta{display:flex;width:100%;min-height:58px;font-size:18px;font-weight:600;background:linear-gradient(180deg,var(--red2),var(--red));border:0;border-radius:18px;margin-top:12px;box-shadow:0 10px 30px -10px var(--glow)}
+.green{background:var(--vac);border-color:var(--vac);font-weight:600}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
 input{font:inherit;font-size:16px;color:var(--ink);background:#202027;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 10px;color-scheme:dark}
-.alerts{display:grid;gap:8px;margin:10px 0 4px;color:var(--mute);font-size:15px}
-.alerts div{display:flex;gap:10px;align-items:center}
-.alerts div::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red2);flex:none}
+input[type=number]{width:88px;text-align:center}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#0f0f13;border-radius:16px;padding:5px;margin:4px 0 10px}
+.seg button{border:0;background:transparent;border-radius:12px;font-size:15px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--red);font-weight:600}
+.al{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.al .ic{width:36px;height:36px;border-radius:11px;background:rgba(227,36,43,.15);display:grid;place-items:center;flex:none}
+.al .ic::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--red2)}
+.al.g .ic{background:rgba(47,158,106,.18)}.al.g .ic::before{background:var(--vac)}
+.al div{flex:1}
+.al small{display:block;color:var(--mute);font-size:13px}
+.al button{background:transparent;border-color:transparent;color:var(--mute);font-size:22px}
+.add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:12px}
+.add>*{flex:1 1 120px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.two label{display:grid;gap:4px;color:var(--mute);font-size:14px}
 .note{color:var(--mute);font-size:14px;margin:10px 2px}
-ol{padding-inline-start:20px;margin:8px 0;color:var(--ink);font-size:16px}
-ol li{margin:6px 0}
+.steps{padding-inline-start:22px;margin:8px 0;font-size:16px}
+.steps li{margin:7px 0}
+.path{display:inline;background:#202027;border-radius:8px;padding:1px 7px;font-size:15px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-inline-start:auto;color:var(--mute);font-size:22px}
+details[open] summary::after{content:"−"}
+.hide{display:none!important}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:#17171c;border:1px solid var(--line);border-radius:26px 26px 0 0;width:100%;max-width:560px;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h3{margin:0 0 4px;font-size:21px}
+.sheet .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.sheet .opts button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.sheet .opts button.vb[aria-pressed=true]{background:var(--vac);border-color:var(--vac)}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 20px);left:50%;transform:translateX(-50%);background:#f4f1ec;color:#111;padding:10px 18px;border-radius:99px;font-size:15px;z-index:10;white-space:nowrap}
+pre{background:#0f0f13;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;max-height:180px;overflow:auto;direction:ltr;text-align:left}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}}
 </style>
 </head>
@@ -90,84 +130,178 @@ ol li{margin:6px 0}
   <div class="cyc"><span>دوام ٢٤ ساعة</span><span>راحة ٤٨ ساعة</span></div>
 </section>
 
+<h2 id="sh">هالشهر</h2>
+<div class="stats">
+  <div class="stat"><b id="s1">0</b><span>شفت</span></div>
+  <div class="stat hot"><b id="s2">0</b><span>ساعة دوام</span></div>
+  <div class="stat"><b id="s3">0</b><span>ساعة إضافية</span></div>
+</div>
+
 <h2>الشفتات الجاية</h2>
 <div class="next" id="nx"></div>
 
 <h2>التقويم</h2>
-<div class="cal">
+<div class="card">
   <div class="calh"><button id="pv" aria-label="الشهر اللي فات">›</button><strong id="mn"></strong><button id="nt" aria-label="الشهر الجاي">‹</button></div>
   <div class="grid" id="gd"></div>
-  <div class="legend"><span><i style="background:var(--red)"></i>دوام</span><span><i style="background:var(--off)"></i>راحة</span><span><i style="background:#ffd24a;border-radius:50%"></i>معدّل يدوي (إجازة أو تبديل)</span></div>
-  <p class="note">اضغط على أي يوم عشان تحوّله دوام أو راحة (للإجازات والتبديل).</p>
+  <div class="legend"><span><i style="background:var(--red)"></i>دوام</span><span><i style="background:var(--off)"></i>راحة</span><span><i style="background:var(--vac)"></i>إجازة</span><span><i style="background:var(--gold);border-radius:50%"></i>معدّل</span></div>
+  <p class="note">اضغط على أي يوم: تبديل شفت، إجازة، أو ساعات إضافية.</p>
 </div>
 
-<h2>التنبيهات على الآيفون</h2>
-<div class="set">
-  <div class="alerts">
-    <div>الليلة اللي قبل الدوام الساعة ٩ م</div>
-    <div>الصبح قبل الدوام بساعة</div>
+<h2>الإجازة</h2>
+<div class="card">
+  <p class="note" style="margin-top:0">حدد فترة الإجازة، وتنطفي كل التنبيهات فيها. بعدها ترجع بروحها.</p>
+  <div id="vlist"></div>
+  <div class="two">
+    <label>من <input type="date" id="vf"></label>
+    <label>إلى <input type="date" id="vt"></label>
   </div>
-  <a class="btn cta" id="ics" href="fahad-shifts.ics">أضف التنبيهات للتقويم</a>
-  <ol>
-    <li>افتح هالصفحة من <b>Safari</b> واضغط الزر فوق.</li>
-    <li>اختار <b>إضافة الكل</b>، وبتطلع الشفتات بتقويمك بالأحمر.</li>
-    <li>التنبيهات تشتغل حتى لو التلفون مقفل وبدون نت.</li>
+  <button class="green" id="vadd" style="width:100%;margin-top:10px">وقّف التنبيهات بهالفترة</button>
+</div>
+
+<h2>التنبيهات</h2>
+<div class="card">
+  <div class="note" style="margin:0 0 6px">طريقة التنبيه</div>
+  <div class="seg" id="sty">
+    <button data-v="cal">إشعار</button>
+    <button data-v="alarm">منبه يرن</button>
+    <button data-v="both">الاثنين</button>
+  </div>
+  <div id="alist"></div>
+  <div class="add">
+    <select id="ak" aria-label="نوع التنبيه"><option value="before">قبل الدوام بـ</option><option value="night">الليلة اللي قبل الساعة</option></select>
+    <span id="avw"><input type="number" id="am" min="5" max="720" step="5" value="60" aria-label="دقائق"> دقيقة</span>
+    <input type="time" id="at" value="21:00" class="hide" aria-label="الساعة">
+    <button id="aadd">أضف</button>
+  </div>
+</div>
+
+<div class="card mt" id="calbox">
+  <strong>إشعارات التقويم</strong>
+  <a class="btn cta" id="ics" href="#">أضف التنبيهات للتقويم</a>
+  <ol class="steps">
+    <li>افتح التطبيق من <b>Safari</b> واضغط الزر.</li>
+    <li>اختار <b>إضافة الكل</b>.</li>
+    <li>كل ما غيّرت شي (تنبيه، تبديل، إجازة) احذف القديم واضغط الزر من جديد: افتح أي شفت بالتقويم ← حذف الحدث ← <b>حذف كل الأحداث المستقبلية</b>.</li>
   </ol>
 </div>
 
-<h2>الإعدادات</h2>
-<div class="set">
-  <label>تاريخ شفت معروف <input type="date" id="an"></label>
-  <label>بداية الشفت <input type="time" id="tm"></label>
+<div class="card mt" id="alarmbox">
+  <strong>منبه حقيقي يرن</strong>
+  <p class="note" style="margin-top:4px">الآيفون ما يسمح لأي موقع أو تطبيق يضبط منبه الساعة بروحه، فنسويها بالاختصارات مرة وحدة: كل ليلة يشوف تقويمك، وإذا باچر دوام يضبط لك منبه حقيقي بالصوت اللي تختاره. وأيام الإجازة ما يضبط شي.</p>
+  <details>
+    <summary>١. سوّ الاختصار «منبه الدوام»</summary>
+    <ol class="steps">
+      <li>افتح <b>الاختصارات</b> ← <b>+</b>.</li>
+      <li>أضف <b>البحث عن أحداث التقويم</b>: العنوان <b>يحتوي على</b> «دوام»، وتاريخ البدء <b>هو غداً</b>.</li>
+      <li>أضف <b>إذا</b>: أحداث التقويم <b>لها أي قيمة</b>.</li>
+      <li>داخلها أضف <b>ضبط التاريخ</b>: <b>طرح</b> <span id="mins1">60</span> دقيقة من <b>تاريخ البدء</b> للحدث.</li>
+      <li>أضف <b>إنشاء منبّه</b>: الوقت = التاريخ المعدّل، والتسمية «دوام».</li>
+      <li>سمّه <b>منبه الدوام</b> واحفظ.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>٢. خلّه يشتغل كل ليلة بروحه</summary>
+    <ol class="steps">
+      <li>الاختصارات ← <b>الأتمتة</b> ← <b>+</b> ← <b>وقت من اليوم</b>.</li>
+      <li>الساعة <b>١٠:٠٠ م</b>، <b>يومياً</b>، واختار <b>تشغيل فوراً</b>.</li>
+      <li>الإجراء: <b>تشغيل اختصار</b> ← منبه الدوام.</li>
+    </ol>
+    <p class="note">يمشي على التقويم، فأي تبديل أو إجازة تسويها هنا وتحدّث التقويم، المنبه يتبعها.</p>
+  </details>
 </div>
-<p class="note">لو غيّرت الساعة، اضغط زر التقويم من جديد عشان تتحدث التنبيهات.</p>
+
+<div class="card mt">
+  <strong>صوت التنبيه</strong>
+  <details>
+    <summary>صوت الإشعار</summary>
+    <p class="note">من <span class="path">الإعدادات ← الأصوات والحس اللمسي ← تنبيهات التقويم</span> واختار النغمة. وعشان يوصلك حتى في وضع التركيز: <span class="path">الإعدادات ← الإشعارات ← التقويم</span> وفعّل <b>الإشعارات الحساسة للوقت</b>.</p>
+  </details>
+  <details>
+    <summary>صوت المنبه</summary>
+    <p class="note">افتح تطبيق <b>الساعة</b> ← المنبهات ← اضغط منبه «دوام» ← <b>الصوت</b>، واختار أي نغمة أو أغنية.</p>
+  </details>
+</div>
+
+<h2>الإعدادات</h2>
+<div class="card">
+  <label class="line">تاريخ شفت معروف <input type="date" id="an"></label>
+  <label class="line">بداية الشفت <input type="time" id="tm"></label>
+  <div class="line"><span>ودجت شاشة القفل</span><button id="wg">طريقة التركيب</button></div>
+</div>
+<div class="card mt hide" id="wgbox">
+  <ol class="steps">
+    <li>من <b>Scriptable</b> (نفس اللي عندك للخلفيات) اضغط <b>+</b> وسمّه <b>دوامي</b>.</li>
+    <li>الصق الكود تحت.</li>
+    <li>اضغط مطوّلاً على شاشة القفل ← تخصيص ← أضف ودجت <b>Scriptable</b> ← اختار سكربت <b>دوامي</b>. يشتغل مستطيل أو دائري.</li>
+  </ol>
+  <pre id="wcode"></pre>
+  <button id="wcopy" style="width:100%">انسخ الكود</button>
+</div>
+<p class="note">كل شي محفوظ على تلفونك.</p>
 </main>
+
+<div class="sheet hide" id="sheet"><div>
+  <h3 id="shd"></h3><span class="note" id="shs"></span>
+  <div class="opts">
+    <button data-o="w">دوام</button>
+    <button data-o="r">راحة</button>
+    <button data-o="v" class="vb">إجازة</button>
+    <button data-o="n">رجّعه طبيعي</button>
+  </div>
+  <label class="line">ساعات إضافية <input type="number" id="ot" min="0" max="48" step="0.5" value="0"></label>
+  <button id="shc" style="width:100%;margin-top:10px">تم</button>
+</div></div>
 
 <script>
 {
 const DAY=864e5, K='fahad_shift_v1';
 const AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-let S={anchor:'2026-12-14',time:'09:00',ovr:{}};
+const DEF_AL=[{k:'night',t:'21:00'},{k:'before',m:60}];
+let S={anchor:'2026-12-14',time:'09:00',ovr:{},ot:{},vac:[],alerts:DEF_AL.slice(),style:'cal'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+if(!Array.isArray(S.alerts))S.alerts=DEF_AL.slice();
+if(!Array.isArray(S.vac))S.vac=[];
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
 const n2=x=>String(x).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+n2(d.getMonth()+1)+'-'+n2(d.getDate());
 const ymd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
-const dayIdx=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(...(s=>{const[a,b,c]=s.split('-').map(Number);return[a,b-1,c]})(S.anchor)))/DAY);
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const dayIdx=d=>{const a=ymd(S.anchor);return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/DAY)};
 const baseWork=d=>((dayIdx(d)%3)+3)%3===0;
-const isWork=d=>{const k=key(d);return k in S.ovr?S.ovr[k]:baseWork(d)};
+const inVac=k=>S.vac.some(v=>k>=v.f&&k<=v.t);
+// ovr: true = work, false = off, 'v' = vacation day
+const kind=d=>{const k=key(d);if(inVac(k))return'v';const o=S.ovr[k];if(o===true)return'w';if(o==='v')return'v';if(o===false)return'r';return baseWork(d)?'w':'r'};
+const isWork=d=>kind(d)==='w';
 const startOf=d=>{const[h,m]=S.time.split(':').map(Number);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m)};
 const fmtT=d=>{let h=d.getHours(),m=d.getMinutes();const p=h<12?'ص':'م';h=h%12||12;return h+':'+n2(m)+' '+p};
+const fmtTs=s=>{const[h,m]=s.split(':').map(Number);return fmtT(new Date(2000,0,1,h,m))};
 const fmtD=d=>AR[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+const toast=t=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)};
 
 function current(now){
-  // check shifts that started yesterday or today
-  for(const off of [-1,0]){
-    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off);
-    if(isWork(d)){const s=startOf(d),e=new Date(s.getTime()+DAY);if(now>=s&&now<e)return{s,e}}
-  }
+  for(const off of [-1,0]){const d=addD(now,off);
+    if(isWork(d)){const s=startOf(d),e=new Date(s.getTime()+DAY);if(now>=s&&now<e)return{s,e}}}
   return null;
 }
 function upcoming(now,count){
   const out=[];let d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  for(let i=0;i<400&&out.length<count;i++){
-    if(isWork(d)){const s=startOf(d);if(s>now)out.push(s)}
-    d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
-  }
+  for(let i=0;i<500&&out.length<count;i++){if(isWork(d)){const s=startOf(d);if(s>now)out.push(s)}d=addD(d,1)}
   return out;
 }
 function lastEnd(now){
   let d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  for(let i=0;i<60;i++){if(isWork(d)){const e=new Date(startOf(d).getTime()+DAY);if(e<=now)return e}d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)}
+  for(let i=0;i<90;i++){if(isWork(d)){const e=new Date(startOf(d).getTime()+DAY);if(e<=now)return e}d=addD(d,-1)}
   return null;
 }
-const $=id=>document.getElementById(id);
 function cd(ms){const t=Math.max(0,Math.floor(ms/1e3));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
   return h>=24?Math.floor(h/24)+'<small>يوم</small>'+(h%24)+'<small>ساعة</small>':n2(h)+':'+n2(m)+':'+n2(s)}
 function tick(){
-  const now=new Date(),c=current(now),hero=$('hero');
+  const now=new Date(),c=current(now),hero=$('hero'),v=!c&&kind(now)==='v';
   $('today').textContent=fmtD(now);
+  hero.classList.toggle('vac',v);
   if(c){
     hero.classList.remove('off');$('st').textContent='أنت في الدوام الحين';
     $('lb').textContent='باقي على نهاية الشفت';$('ct').innerHTML=cd(c.e-now);
@@ -175,16 +309,16 @@ function tick(){
     $('br').style.width=((now-c.s)/DAY*100)+'%';
   }else{
     const n=upcoming(now,1)[0],le=lastEnd(now);
-    hero.classList.add('off');$('st').textContent='راحة';
-    $('lb').textContent='باقي على الدوام الجاي';$('ct').innerHTML=n?cd(n-now):'—';
+    hero.classList.add('off');$('st').textContent=v?'إجازة، التنبيهات طافية':'راحة';
+    $('lb').textContent=v?'ترجع الدوام بعد':'باقي على الدوام الجاي';$('ct').innerHTML=n?cd(n-now):'—';
     $('wh').textContent=n?fmtD(n)+' الساعة '+fmtT(n):'';
-    const tot=n&&le?n-le:2*DAY;$('br').style.width=(le&&n?Math.min(100,(now-le)/tot*100):0)+'%';
+    $('br').style.width=(le&&n?Math.min(100,(now-le)/(n-le)*100):0)+'%';
   }
 }
 function list(){
-  const now=new Date(),u=upcoming(now,6),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const now=new Date(),u=upcoming(now,5),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   $('nx').innerHTML=u.map(s=>{const dd=Math.round((new Date(s.getFullYear(),s.getMonth(),s.getDate())-t0)/DAY);
-    const rel=dd===0?'اليوم':dd===1?'باچر':dd===2?'بعد باچر':'بعد '+dd+' أيام';
+    const rel=dd===0?'اليوم':dd===1?'باچر':dd===2?'بعد باچر':'بعد '+dd+(dd>10?' يوم':' أيام');
     return `<div class="row"><b>${s.getDate()}<em>${MON[s.getMonth()]}</em></b><div><strong>${AR[s.getDay()]}</strong><span>من ${fmtT(s)} لين ${fmtT(s)} اليوم الثاني</span></div><span class="in">${rel}</span></div>`}).join('');
 }
 let vm=new Date();vm=new Date(vm.getFullYear(),vm.getMonth(),1);
@@ -193,28 +327,87 @@ function cal(){
   const first=vm.getDay(),days=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate(),tk=key(new Date());
   let h=['ح','ن','ث','ر','خ','ج','س'].map(x=>`<div class="wd">${x}</div>`).join('');
   for(let i=0;i<first;i++)h+='<span class="d e"></span>';
-  for(let i=1;i<=days;i++){const d=new Date(vm.getFullYear(),vm.getMonth(),i),k=key(d);
-    h+=`<button class="d${isWork(d)?' w':''}${k===tk?' t':''}${k in S.ovr?' x':''}" data-k="${k}" aria-label="${fmtD(d)} ${isWork(d)?'دوام':'راحة'}">${i}</button>`}
+  let sh=0,ot=0;
+  for(let i=1;i<=days;i++){const d=new Date(vm.getFullYear(),vm.getMonth(),i),k=key(d),kd=kind(d),o=+S.ot[k]||0;
+    if(kd==='w')sh++;ot+=o;
+    h+=`<button class="d${kd==='w'?' w':kd==='v'?' v':''}${k===tk?' t':''}${k in S.ovr?' x':''}" data-k="${k}" aria-label="${fmtD(d)}">${o?`<sup>+${o}</sup>`:''}${i}</button>`}
   $('gd').innerHTML=h;
+  $('sh').textContent='شهر '+MON[vm.getMonth()];
+  $('s1').textContent=sh;$('s2').textContent=sh*24+ot;$('s3').textContent=ot;
+}
+/* ---------- vacation ---------- */
+function vacs(){
+  const tk=key(new Date());S.vac=S.vac.filter(v=>v.t>=tk);
+  $('vlist').innerHTML=S.vac.map((v,i)=>{const n=Math.round((ymd(v.t)-ymd(v.f))/DAY)+1;let c=0;for(let d=ymd(v.f);key(d)<=v.t;d=addD(d,1))if(baseWork(d))c++;
+    return `<div class="al g"><span class="ic"></span><div>${fmtD(ymd(v.f))} ← ${fmtD(ymd(v.t))}<small>${n} يوم، ${c} شفت بدون تنبيه</small></div><button data-i="${i}" aria-label="احذف الإجازة">×</button></div>`}).join('');
+}
+$('vf').value=key(new Date());
+$('vadd').addEventListener('click',()=>{let f=$('vf').value,t=$('vt').value||f;if(!f){toast('اختار تاريخ البداية');return}
+  if(t<f)[f,t]=[t,f];S.vac.push({f,t});S.vac.sort((a,b)=>a.f<b.f?-1:1);save();all();toast('انطفت التنبيهات. حدّث التقويم تحت')});
+$('vlist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;S.vac.splice(+b.dataset.i,1);save();all();toast('رجعت التنبيهات. حدّث التقويم تحت')});
+/* ---------- alerts ---------- */
+const hrs=m=>m>=60&&m%60===0?(m/60===1?'ساعة':m/60===2?'ساعتين':m/60+' ساعات'):m+' دقيقة';
+const alMins=a=>{if(a.k==='before')return +a.m;const[h,m]=S.time.split(':').map(Number),[ah,am]=a.t.split(':').map(Number);return (h*60+m)+(24*60-(ah*60+am))};
+const alTitle=a=>a.k==='before'?'قبل الدوام بـ'+hrs(+a.m):'الليلة اللي قبل الساعة '+fmtTs(a.t);
+const alSub=a=>{const s=new Date(startOf(new Date()).getTime()-alMins(a)*6e4);return a.k==='before'?'يوصلك الساعة '+fmtT(s):'باچر دوام، جهّز أغراضك'};
+function alerts(){
+  S.alerts.sort((a,b)=>alMins(b)-alMins(a));
+  $('alist').innerHTML=S.alerts.length?S.alerts.map((a,i)=>`<div class="al"><span class="ic"></span><div>${alTitle(a)}<small>${alSub(a)}</small></div><button data-i="${i}" aria-label="احذف">×</button></div>`).join(''):'<p class="note">ما فيه تنبيهات. أضف واحد تحت.</p>';
+  for(const b of $('sty').children)b.setAttribute('aria-pressed',b.dataset.v===S.style);
+  $('calbox').classList.toggle('hide',S.style==='alarm');
+  $('alarmbox').classList.toggle('hide',S.style==='cal');
+  const first=S.alerts.find(a=>a.k==='before');$('mins1').textContent=first?first.m:60;
+  icsLink();
 }
 function icsLink(){
-  // Static file is built for anchor 2026-12-14 at 09:00; otherwise build it on the fly
-  if(S.anchor==='2026-12-14'&&S.time==='09:00'){$('ics').href='fahad-shifts.ics';return}
-  const[h,m]=S.time.split(':').map(Number),a=ymd(S.anchor);
-  const st=new Date(Date.UTC(a.getFullYear(),a.getMonth(),a.getDate(),h-3,m));
   const z=d=>d.getUTCFullYear()+n2(d.getUTCMonth()+1)+n2(d.getUTCDate())+'T'+n2(d.getUTCHours())+n2(d.getUTCMinutes())+'00Z';
-  const al=(mn,t)=>`BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${t}\r\nTRIGGER:-PT${mn}M\r\nEND:VALARM\r\n`;
-  const s=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fahad//Shift//AR\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:دوامي\r\nBEGIN:VEVENT\r\nUID:fahad-shift-24-48@fahadtime\r\nDTSTAMP:20261214T000000Z\r\nDTSTART:${z(st)}\r\nDTEND:${z(new Date(st.getTime()+DAY))}\r\nRRULE:FREQ=DAILY;INTERVAL=3\r\nSUMMARY:🔴 دوام ٢٤ ساعة\r\n`+al(h*60+m+180,'باچر دوام، جهّز أغراضك ونام بدري')+al(60,'دوامك بعد ساعة، يلا تحرك')+`END:VEVENT\r\nEND:VCALENDAR\r\n`;
-  $('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(s);
+  const msg=a=>a.k==='night'?'باچر دوام الساعة '+fmtTs(S.time)+'، جهّز أغراضك ونام بدري':'دوامك بعد '+hrs(+a.m)+'، يلا تحرك';
+  const al=S.style==='alarm'?'':S.alerts.map(a=>`BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${msg(a)}\r\nTRIGGER:-PT${alMins(a)}M\r\nEND:VALARM\r\n`).join('');
+  const now=new Date();let d=addD(now,-1),ev='';
+  for(let i=0;i<400;i++,d=addD(d,1)){if(!isWork(d))continue;const s=startOf(d),e=new Date(s.getTime()+DAY);
+    ev+=`BEGIN:VEVENT\r\nUID:fahad-shift-${key(d)}@fahadtime\r\nDTSTAMP:${z(now)}\r\nDTSTART:${z(s)}\r\nDTEND:${z(e)}\r\nSUMMARY:🔴 دوام\r\nDESCRIPTION:شفت ٢٤ ساعة\r\n${al}END:VEVENT\r\n`}
+  const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fahad//Shift//AR\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:دوامي\r\n${ev}END:VCALENDAR\r\n`;
+  $('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
 }
-$('gd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,d=ymd(k);
-  if(k in S.ovr)delete S.ovr[k];else S.ovr[k]=!baseWork(d);save();cal();list();tick()});
+$('sty').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.style=b.dataset.v;save();alerts()});
+$('alist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;S.alerts.splice(+b.dataset.i,1);save();alerts()});
+$('ak').addEventListener('change',()=>{const n=$('ak').value==='night';$('avw').classList.toggle('hide',n);$('at').classList.toggle('hide',!n)});
+$('aadd').addEventListener('click',()=>{
+  const a=$('ak').value==='night'?{k:'night',t:$('at').value||'21:00'}:{k:'before',m:Math.max(5,Math.min(720,Math.round(+$('am').value||60)))};
+  if(S.alerts.some(x=>alMins(x)===alMins(a))){toast('هالتنبيه موجود');return}
+  S.alerts.push(a);save();alerts();toast('تمت الإضافة، حدّث التقويم');
+});
+/* ---------- day sheet ---------- */
+let cur=null;
+function openSheet(k){cur=k;const d=ymd(k);$('shd').textContent=fmtD(d);
+  $('shs').textContent='بالجدول: '+(baseWork(d)?'دوام':'راحة')+(inVac(k)?' · داخل فترة إجازة':'');$('ot').value=S.ot[k]||0;paintSheet();$('sheet').classList.remove('hide')}
+function paintSheet(){const o=S.ovr[cur],v=o===true?'w':o===false?'r':o==='v'?'v':'n';
+  for(const b of document.querySelectorAll('.opts button'))b.setAttribute('aria-pressed',b.dataset.o===v)}
+document.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o,d=ymd(cur);
+  if(o==='n')delete S.ovr[cur];else{const val=o==='w'?true:o==='r'?false:'v';if(val!=='v'&&val===baseWork(d))delete S.ovr[cur];else S.ovr[cur]=val}
+  save();paintSheet();all()});
+$('ot').addEventListener('input',()=>{const v=Math.max(0,+$('ot').value||0);if(v)S.ot[cur]=v;else delete S.ot[cur];save();cal()});
+$('shc').addEventListener('click',()=>{$('sheet').classList.add('hide');toast('انحفظ. حدّث التقويم من زر التنبيهات')});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.add('hide')});
+$('gd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openSheet(b.dataset.k)});
 $('pv').addEventListener('click',()=>{vm=new Date(vm.getFullYear(),vm.getMonth()-1,1);cal()});
 $('nt').addEventListener('click',()=>{vm=new Date(vm.getFullYear(),vm.getMonth()+1,1);cal()});
 $('an').value=S.anchor;$('tm').value=S.time;
 $('an').addEventListener('change',e=>{if(e.target.value){S.anchor=e.target.value;save();all()}});
 $('tm').addEventListener('change',e=>{if(e.target.value){S.time=e.target.value;save();all()}});
-function all(){tick();list();cal();icsLink()}
+/* ---------- widget ---------- */
+const WSRC='https://raw.githubusercontent.com/fahadtime/fahadtime/main/app/shift/widget.js';
+function wcode(){return `// دوامي • ودجت شاشة القفل (يقرأ شفتاتك من التقويم)
+const SHIFT = { anchor: "${S.anchor}", time: "${S.time}" };
+const fm = FileManager.local(), c = fm.joinPath(fm.documentsDirectory(), "dawami-widget.js");
+let code = null;
+try { const r = new Request("${WSRC}?v=" + Math.floor(Date.now() / 3600e3)); r.timeoutInterval = 8; const t = await r.loadString(); if (t.includes("ListWidget")) { code = t; fm.writeString(c, t); } } catch (e) {}
+if (!code && fm.fileExists(c)) code = fm.readString(c);
+const AF = Object.getPrototypeOf(async function () {}).constructor;
+await new AF("SHIFT", code)(SHIFT);`}
+$('wg').addEventListener('click',()=>{$('wcode').textContent=wcode();$('wgbox').classList.toggle('hide')});
+$('wcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(wcode());toast('انسخ ✓')}catch(e){toast('اضغط مطوّلاً على الكود وانسخه')}});
+function all(){vacs();tick();list();cal();alerts()}
 all();setInterval(tick,1000);setInterval(list,6e4);
 }
 </script>
