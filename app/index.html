@@ -1043,7 +1043,7 @@ async function drawWall(){
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,s[0]);g.addColorStop(1,s[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
   for(const o of wallDecor(dc,W,H,s,wallSeed(vi,dc))){x.globalAlpha=o[0]=='c'?o[5]:o[3];x.beginPath();if(o[0]=='c'){x.fillStyle=o[4];x.arc(o[1],o[2],o[3],0,Math.PI*2);x.fill()}else{for(const g of o[1]){if(g[0]=='M')x.moveTo(g[1],g[2]);else if(g[0]=='L')x.lineTo(g[1],g[2]);else if(g[0]=='Q')x.quadraticCurveTo(g[1],g[2],g[3],g[4]);else x.closePath()}if(o[4]=='s'){x.strokeStyle=o[2];x.lineWidth=o[5];x.stroke()}else{x.fillStyle=o[2];x.fill()}}}
   x.globalAlpha=1;x.direction='rtl';x.textAlign='center';x.fillStyle=s[2];
-  const CW=W*.64;let fs=Math.round((v.t.length>90?66:v.t.length>60?78:v.t.length>32?92:110)*mult);
+  const CW=W*.5;let fs=Math.round((v.t.length>90?66:v.t.length>60?78:v.t.length>32?92:110)*mult);
   const words=(isQ?'﴿'+v.t+'﴾':v.t).split(' ');let lines;
   for(;;){x.font=`${fs}px ${isQ?'"Amiri Quran"':'"Amiri"'}, serif`;lines=[];let line='';for(const w of words){const tt=line?line+' '+w:w;if(x.measureText(tt).width>CW&&line){lines.push(line);line=w}else line=tt}lines.push(line);
     if((lines.length<=4&&lines.every(l=>x.measureText(l).width<=CW))||fs<=44)break;fs-=4}
