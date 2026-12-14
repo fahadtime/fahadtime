@@ -497,9 +497,9 @@ if (fam.startsWith("accessory")) {
   } else if (/صلا|صلاة|prayer/i.test(String(args.widgetParameter || ""))) {
     // المستطيل (Parameter فيه «صلاة»): الصلاة الجاية ووقتها وكم باقي
     const top = w.addStack(); top.layoutHorizontally(); top.centerAlignContent();
-    const n = top.addText(tgtLabel); n.font = new Font("Geeza Pro-Bold", 22); n.minimumScaleFactor = .7;
+    const n = top.addText(tgtLabel); n.font = new Font("Geeza Pro-Bold", iqKey ? 17 : 22); n.minimumScaleFactor = .5; n.lineLimit = 1;
     top.addSpacer(8);
-    const t = top.addText(fmt(tgtAt)); t.font = Font.semiboldSystemFont(18);
+    const t = top.addText(fmt(tgtAt).replace(" ص", "").replace(" م", "")); t.font = Font.semiboldSystemFont(iqKey ? 16 : 18); t.minimumScaleFactor = .6; t.lineLimit = 1;
     const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
     const l = row.addText("باقي "); l.font = new Font("Geeza Pro", 16); l.textOpacity = .85;
     const d = row.addDate(tgtAt); d.applyTimerStyle(); d.font = Font.boldMonospacedSystemFont(20);
