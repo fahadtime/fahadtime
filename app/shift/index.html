@@ -178,7 +178,8 @@ pre{background:#0f0f13;border:1px solid var(--line);border-radius:14px;padding:1
 
 <div class="card mt" id="calbox">
   <strong>إشعارات التقويم</strong>
-  <a class="btn cta" id="ics" href="#">أضف التنبيهات للتقويم</a>
+  <a class="btn cta" id="ics" href="https://fahadtime.github.io/fahadtime/app/shift/fahad-shifts.ics" target="_blank" rel="noopener">أضف التنبيهات للتقويم</a>
+  <p class="note hide" id="pwa" style="color:var(--gold)">أنت فاتح التطبيق من الشاشة الرئيسية، والآيفون ما يضيف التقويم من هنا. افتح الرابط هذا في <b>Safari</b> واضغط الزر: fahadtime.github.io/fahadtime/app/shift</p>
   <ol class="steps">
     <li>افتح التطبيق من <b>Safari</b> واضغط الزر.</li>
     <li>اختار <b>إضافة الكل</b>.</li>
@@ -367,7 +368,10 @@ function icsLink(){
   for(let i=0;i<400;i++,d=addD(d,1)){if(!isWork(d))continue;const s=startOf(d),e=new Date(s.getTime()+DAY);
     ev+=`BEGIN:VEVENT\r\nUID:fahad-shift-${key(d)}@fahadtime\r\nDTSTAMP:${z(now)}\r\nDTSTART:${z(s)}\r\nDTEND:${z(e)}\r\nSUMMARY:🔴 دوام\r\nDESCRIPTION:شفت ٢٤ ساعة\r\n${al}END:VEVENT\r\n`}
   const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fahad//Shift//AR\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:دوامي\r\n${ev}END:VCALENDAR\r\n`;
-  $('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+  const DEF=JSON.stringify(DEF_AL),plain=!S.vac.length&&!Object.keys(S.ovr).length&&S.anchor==='2026-12-14'&&S.time==='09:00'&&S.style!=='alarm'&&JSON.stringify(S.alerts.map(a=>a.k==='night'?{k:'night',t:a.t}:{k:'before',m:+a.m}))===DEF;
+  // iPhone blocks data: links, so use the real file when settings are default, else a blob file
+  if(plain){$('ics').href='https://fahadtime.github.io/fahadtime/app/shift/fahad-shifts.ics';$('ics').removeAttribute('download')}
+  else{try{if(window._icsUrl)URL.revokeObjectURL(window._icsUrl);window._icsUrl=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));$('ics').href=window._icsUrl;$('ics').setAttribute('download','dawami.ics')}catch(e){}}
 }
 $('sty').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S.style=b.dataset.v;save();alerts()});
 $('alist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;S.alerts.splice(+b.dataset.i,1);save();alerts()});
@@ -407,6 +411,7 @@ const AF = Object.getPrototypeOf(async function () {}).constructor;
 await new AF("SHIFT", code)(SHIFT);`}
 $('wg').addEventListener('click',()=>{$('wcode').textContent=wcode();$('wgbox').classList.toggle('hide')});
 $('wcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(wcode());toast('انسخ ✓')}catch(e){toast('اضغط مطوّلاً على الكود وانسخه')}});
+if(navigator.standalone)$('pwa').classList.remove('hide');
 function all(){vacs();tick();list();cal();alerts()}
 all();setInterval(tick,1000);setInterval(list,6e4);
 }
