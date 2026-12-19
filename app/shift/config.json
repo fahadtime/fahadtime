@@ -1,0 +1,17 @@
+{
+ "vapidPublic": "BD954TRm_kqya7E9DnRSmonqKoQWnEaRLbQZYGUXyWwhYT16bpHm6BhdVS7_b8TsMXyj_SxLUso3XDvUOwCuNxs",
+ "anchor": "2026-12-14",
+ "time": "09:00",
+ "alerts": [
+  {
+   "k": "night",
+   "t": "21:00"
+  },
+  {
+   "k": "before",
+   "m": 60
+  }
+ ],
+ "vac": [],
+ "ovr": {}
+}

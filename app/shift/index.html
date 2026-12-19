@@ -162,8 +162,9 @@ pre{background:#0f0f13;border:1px solid var(--line);border-radius:14px;padding:1
 <h2>التنبيهات</h2>
 <div class="card">
   <div class="note" style="margin:0 0 6px">طريقة التنبيه</div>
-  <div class="seg" id="sty">
-    <button data-v="cal">إشعار</button>
+  <div class="seg" id="sty" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <button data-v="push">من دوامي</button>
+    <button data-v="cal">التقويم</button>
     <button data-v="alarm">منبه يرن</button>
     <button data-v="both">الاثنين</button>
   </div>
@@ -173,6 +174,22 @@ pre{background:#0f0f13;border:1px solid var(--line);border-radius:14px;padding:1
     <span id="avw"><input type="number" id="am" min="5" max="720" step="5" value="60" aria-label="دقائق"> دقيقة</span>
     <input type="time" id="at" value="21:00" class="hide" aria-label="الساعة">
     <button id="aadd">أضف</button>
+  </div>
+</div>
+
+<div class="card mt" id="pushbox">
+  <strong>إشعارات من دوامي نفسه</strong>
+  <p class="note" style="margin-top:4px">التنبيه يطلع باسم «دوامي» وأيقونته، حتى لو التطبيق مسكّر.</p>
+  <div id="pwsafari" class="note" style="color:var(--gold)">أول شي ضيف التطبيق للشاشة الرئيسية من Safari (زر المشاركة ← إضافة إلى الشاشة الرئيسية)، وافتحه من الأيقونة وارجع هنا.</div>
+  <button class="cta hide" id="pwon">فعّل الإشعارات</button>
+  <div id="pwdone" class="hide">
+    <p class="note">✓ الإشعارات مفعّلة على هالتلفون. خطوة أخيرة مرة وحدة: انسخ الكود وأرسله لي في المحادثة، وأنا أربطه.</p>
+    <pre id="pwsub"></pre>
+    <button id="pwcopy" style="width:100%">انسخ الكود</button>
+  </div>
+  <div id="pwsync" class="hide" style="margin-top:12px">
+    <p class="note" style="color:var(--gold)">غيّرت أوقات أو إجازة؟ انسخ التحديث وأرسله لي عشان تمشي عليه الإشعارات.</p>
+    <button id="pwsc" style="width:100%">انسخ التحديث</button>
   </div>
 </div>
 
@@ -260,7 +277,7 @@ const DAY=864e5, K='fahad_shift_v1';
 const AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DEF_AL=[{k:'night',t:'21:00'},{k:'before',m:60}];
-let S={anchor:'2026-12-14',time:'09:00',ovr:{},ot:{},vac:[],alerts:DEF_AL.slice(),style:'cal'};
+let S={anchor:'2026-12-14',time:'09:00',ovr:{},ot:{},vac:[],alerts:DEF_AL.slice(),style:'push'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 if(!Array.isArray(S.alerts))S.alerts=DEF_AL.slice();
 if(!Array.isArray(S.vac))S.vac=[];
@@ -355,8 +372,10 @@ function alerts(){
   S.alerts.sort((a,b)=>alMins(b)-alMins(a));
   $('alist').innerHTML=S.alerts.length?S.alerts.map((a,i)=>`<div class="al"><span class="ic"></span><div>${alTitle(a)}<small>${alSub(a)}</small></div><button data-i="${i}" aria-label="احذف">×</button></div>`).join(''):'<p class="note">ما فيه تنبيهات. أضف واحد تحت.</p>';
   for(const b of $('sty').children)b.setAttribute('aria-pressed',b.dataset.v===S.style);
-  $('calbox').classList.toggle('hide',S.style==='alarm');
-  $('alarmbox').classList.toggle('hide',S.style==='cal');
+  $('calbox').classList.toggle('hide',S.style!=='cal'&&S.style!=='both');
+  $('alarmbox').classList.toggle('hide',S.style!=='alarm'&&S.style!=='both');
+  $('pushbox').classList.toggle('hide',S.style!=='push');
+  syncCheck();
   const first=S.alerts.find(a=>a.k==='before');$('mins1').textContent=first?first.m:60;
   icsLink();
 }
@@ -399,6 +418,29 @@ $('nt').addEventListener('click',()=>{vm=new Date(vm.getFullYear(),vm.getMonth()
 $('an').value=S.anchor;$('tm').value=S.time;
 $('an').addEventListener('change',e=>{if(e.target.value){S.anchor=e.target.value;save();all()}});
 $('tm').addEventListener('change',e=>{if(e.target.value){S.time=e.target.value;save();all()}});
+/* ---------- push from the app ---------- */
+const VAPID='BD954TRm_kqya7E9DnRSmonqKoQWnEaRLbQZYGUXyWwhYT16bpHm6BhdVS7_b8TsMXyj_SxLUso3XDvUOwCuNxs';
+const cfgNow=()=>JSON.stringify({anchor:S.anchor,time:S.time,alerts:S.alerts,vac:S.vac,ovr:S.ovr});
+let live=null;
+fetch('config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{live=JSON.stringify({anchor:c.anchor,time:c.time,alerts:c.alerts,vac:c.vac,ovr:c.ovr});syncCheck()}).catch(()=>{});
+function norm(j){const o=JSON.parse(j);o.alerts=[...o.alerts].map(a=>a.k==='night'?{k:'night',t:a.t}:{k:'before',m:+a.m}).sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:1);o.vac=[...o.vac].sort((a,b)=>a.f<b.f?-1:1);return JSON.stringify(o)}
+function syncCheck(){if(!live)return;$('pwsync').classList.toggle('hide',norm(live)===norm(cfgNow()))}
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+let reg=null;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(async r=>{reg=r;
+  const ok='PushManager' in window&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+  $('pwsafari').classList.toggle('hide',ok);$('pwon').classList.toggle('hide',!ok);
+  const sub=ok&&await r.pushManager.getSubscription();if(sub)showSub(sub)}).catch(()=>{})}
+function showSub(sub){$('pwon').classList.add('hide');$('pwdone').classList.remove('hide');$('pwsub').textContent=JSON.stringify(sub)}
+$('pwon').addEventListener('click',async()=>{try{
+  const p=await Notification.requestPermission();if(p!=='granted'){toast('لازم تسمح بالإشعارات');return}
+  const r=reg||await navigator.serviceWorker.ready;
+  const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+  showSub(sub);r.showNotification('دوامي',{body:'تمام، الإشعارات صارت تطلع من دوامي ✓',icon:'icon-180.png'});
+}catch(e){toast('ما زبط: '+e.message)}});
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('اضغط مطوّلاً وانسخ')}};
+$('pwcopy').addEventListener('click',()=>copy($('pwsub').textContent,'انسخ ✓ أرسله لي'));
+$('pwsc').addEventListener('click',()=>copy('دوامي تحديث: '+cfgNow(),'انسخ ✓ أرسله لي'));
 /* ---------- widget ---------- */
 const WSRC='https://raw.githubusercontent.com/fahadtime/fahadtime/main/app/shift/widget.js';
 function wcode(){return `// دوامي • ودجت شاشة القفل (يقرأ شفتاتك من التقويم)
